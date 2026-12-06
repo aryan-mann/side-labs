@@ -1,0 +1,30 @@
+/* Interaction geometry. Keep this even when an app supplies its own chrome. */
+.ble-shell{position:relative;min-width:0;--_ble-gutter:var(--ble-editor-gutter,2.65rem);--_ble-edge:var(--ble-editor-inline,1rem)}
+.ble-shell:not([data-has-grip]){--_ble-gutter:var(--ble-editor-inline,1rem)}
+.ble-editor{position:relative;min-height:var(--ble-editor-min-height,6rem);padding-block:var(--ble-editor-padding-block,1rem 2rem);padding-inline:var(--_ble-gutter) var(--_ble-edge);word-wrap:break-word;font-variant-ligatures:none;font-feature-settings:"liga" 0}
+.ble-editor a{cursor:text}
+.ble-editor[data-empty]::before{content:attr(data-placeholder);position:absolute;pointer-events:none;color:var(--ble-muted,light-dark(#69768f,#a3aec4))}
+.ble-editor .ProseMirror-hideselection *::selection{background:transparent}
+.ble-editor .ProseMirror-hideselection{caret-color:transparent}
+.ble-grip{position:absolute;z-index:2;inset-inline-start:var(--ble-grip-offset,.5rem);width:1.75rem;height:1.9rem;cursor:grab;touch-action:none;opacity:0;transition:opacity 110ms ease-out}
+.ble-shell:hover .ble-grip,.ble-shell:focus-within .ble-grip,.ble-shell[data-dragging] .ble-grip{opacity:1}
+.ble-grip:active,.ble-shell[data-dragging]{cursor:grabbing}
+.ble-shell[data-dragging] .ble-editor>*{position:relative}
+.ble-guide{position:absolute;z-index:3;inset-inline:var(--_ble-gutter) var(--_ble-edge);height:2px;pointer-events:none;opacity:0;transition:opacity 110ms ease-out}
+.ble-guide[data-active]{opacity:1}
+.ble-menu{position:fixed;inset:0 auto auto 0;z-index:var(--ble-popup-z,4);box-sizing:border-box;width:max-content;min-width:min(var(--ble-menu-min-width,13rem),var(--ble-popup-width,100vw));max-width:min(var(--ble-menu-max-width,20rem),var(--ble-popup-width,100vw));max-height:min(15rem,var(--ble-popup-height,100dvh));overscroll-behavior:contain;overflow:auto}
+.ble-menu[hidden]{display:none}
+.ble-menu[data-positioning]{opacity:0;pointer-events:none}
+.ble-menu[data-anchor-hidden]{visibility:hidden;pointer-events:none}
+.ble-tools{max-height:min(22rem,var(--ble-popup-height,100dvh))}
+.ble-inspector{width:min(var(--ble-inspector-width,22rem),var(--ble-popup-width,100vw));max-width:var(--ble-popup-width,100vw)}
+.ble-inspector-header{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+.ble-inspector-body{min-width:0}
+.ble-inline-tools{display:flex;flex-wrap:wrap;gap:.15rem;min-width:0;width:max-content;max-width:var(--ble-popup-width,100vw)}
+.ble-visual-quick{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem}
+.ble-visually-hidden{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(hover:none){.ble-grip{opacity:1}}
+@media(prefers-reduced-motion:reduce){.ble-grip,.ble-guide{transition:none}}
+
+.ble-editor .ble-toggle-summary{padding-inline-start:1.55rem;cursor:text;min-height:1.65em}
+.ble-toggle-button{position:absolute;inset-block-start:.45em;inset-inline-start:.45em;display:grid;place-items:center;inline-size:1.55rem;block-size:1.65rem;color:inherit;background:transparent;border:0;border-radius:.3rem;padding:0;cursor:pointer}

@@ -1,0 +1,61 @@
+{
+  "name": "@side-labs/block-editor",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Compact browser block editor and standalone safe render path",
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./document": {
+      "types": "./dist/document.d.ts",
+      "default": "./dist/document.js"
+    },
+    "./interchange": {
+      "types": "./dist/interchange/index.d.ts",
+      "default": "./dist/interchange/index.js"
+    },
+    "./media": {
+      "types": "./dist/media.d.ts",
+      "default": "./dist/media.js"
+    },
+    "./media.css": "./dist/media.css",
+    "./content.css": "./dist/content.css",
+    "./editor.css": "./dist/editor.css",
+    "./theme.css": "./dist/theme.css",
+    "./style.css": "./dist/style.css"
+  },
+  "dependencies": {
+    "@floating-ui/dom": "^1.8.0",
+    "prosemirror-commands": "^1.7.1",
+    "prosemirror-history": "^1.4.1",
+    "prosemirror-inputrules": "^1.7.0",
+    "prosemirror-keymap": "^1.2.3",
+    "prosemirror-model": "^1.25.0",
+    "prosemirror-schema-list": "^1.5.1",
+    "prosemirror-state": "^1.4.3",
+    "prosemirror-view": "^1.40.0"
+  },
+  "optionalDependencies": {
+    "mdast-util-from-markdown": "^2.0.2",
+    "mdast-util-gfm-task-list-item": "^2.0.1",
+    "mdast-util-mdx": "^3.0.0",
+    "mdast-util-to-markdown": "^2.1.2",
+    "micromark-extension-gfm-task-list-item": "^2.1.0",
+    "micromark-extension-mdxjs": "^3.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/copy-style.mjs",
+    "prepack": "npm run build"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts"
+}

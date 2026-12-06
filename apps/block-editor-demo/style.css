@@ -1,0 +1,43 @@
+:root{
+  color-scheme:light dark;
+  font-family:system-ui,sans-serif;font-synthesis:none;
+  color:light-dark(#1d263a,#e6e9f0);background:light-dark(#f2f4f9,#12151c);
+  --surface:light-dark(#fff,#1b2029);--toolbar:light-dark(#fbfcff,#202630);
+  --line:light-dark(#dce1ec,#384251);--muted:light-dark(#4e5c76,#acb6c7);
+  --control:light-dark(#f9faff,#232b37);--input:light-dark(#fafbff,#171d26);
+  --hover:light-dark(#eef1fc,#2e3a50);--hover-line:light-dark(#a9b2d1,#617499);
+  --accent-ink:light-dark(#3749c5,#a6b6ff);--primary:light-dark(#3749c5,#5165d0);
+  --primary-hover:light-dark(#2739b1,#4358c0);--control-radius:.42rem;
+  --ble-focus-ring:light-dark(rgb(78 86 99 / .68),rgb(201 209 224 / .68));
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}body{margin:0}main{max-width:78rem;margin:auto;padding:clamp(1rem,3vw,2.4rem)}
+.masthead{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:.8rem;padding:.4rem 0 1.5rem}
+.appearance{min-width:7rem;margin-top:.18rem}.appearance label{display:block;font-size:.76rem;font-weight:650;margin-bottom:.24rem}
+.eyebrow{letter-spacing:.16em;font-size:.72rem;font-weight:750;color:var(--accent-ink)}
+.masthead h1{font-size:clamp(2.3rem,6vw,3.8rem);letter-spacing:-.055em;margin:.1rem 0 .35rem;line-height:1}.masthead p{margin:.65rem 0 0;color:var(--muted)}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(15rem,19rem);align-items:start;gap:1rem}
+.sheet,.card{background:var(--surface);border:1px solid var(--line);border-radius:.85rem;box-shadow:0 3px 12px light-dark(#24345d0a,#0003)}
+.tools{display:grid;gap:.75rem}.card{padding:1rem}.card h2{font-size:1rem;margin:0 0 .42rem}.card p,.status{font-size:.86rem;color:var(--muted);line-height:1.45;margin:.25rem 0 .72rem}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem;padding:.65rem;border-bottom:1px solid var(--line);background:var(--toolbar);border-radius:.85rem .85rem 0 0}.toolbar button{padding:.35rem .5rem}.divider{height:1.25rem;border-left:1px solid var(--line);margin-inline:.1rem}
+:where(.toolbar,.tools,.preview-header) button,:where(.tools,.appearance) :is(textarea,select){font:inherit;color:inherit}:where(.toolbar,.tools,.preview-header) button{font-size:.8rem;cursor:pointer;border:1px solid var(--line);border-radius:var(--control-radius);background:var(--control);padding:.42rem .55rem}:where(.toolbar,.tools,.preview-header) button:hover{border-color:var(--hover-line);background:var(--hover)}.primary{color:#fff;background:var(--primary);border-color:var(--primary)}.primary:hover{background:var(--primary-hover);border-color:var(--primary-hover);color:#fff}:where(.toolbar,.tools,.preview-header,.appearance) :where(button,input,textarea,select,summary):focus-visible{outline:1px solid var(--ble-focus-ring);outline-offset:1px}
+.actions{display:flex;flex-wrap:wrap;gap:.35rem}.tools label{display:block;font-weight:650;font-size:.76rem;margin-bottom:.24rem}:where(.tools,.appearance) :is(textarea,select){display:block;width:100%;margin-bottom:.62rem;border:1px solid var(--line);border-radius:var(--control-radius);background:var(--input);padding:.4rem}.tools textarea{font: .76rem/1.4 ui-monospace,monospace;resize:vertical}
+.sheet-footer{padding:.7rem 1rem;border-top:1px solid var(--line);font-size:.79rem;color:var(--muted)}kbd{border:1px solid var(--line);border-radius:.25rem;padding:.05rem .23rem;background:var(--control);color:light-dark(#26375d,#c3cdea)}
+.status{margin:0 .2rem;min-height:1rem}.status.error{color:light-dark(#9f233c,#ffabbc)}.preview-panel{margin-top:1rem}.preview-header{display:flex;align-items:center;justify-content:space-between;gap:.5rem;border-bottom:1px solid var(--line);padding-bottom:.7rem}.preview-header h2{margin:0}
+@media(max-width:800px){.workspace{grid-template-columns:1fr}.tools{grid-template-columns:repeat(auto-fit,minmax(13rem,1fr))}}
+.tools summary{border-radius:var(--control-radius);font-weight:700;cursor:pointer;font-size:.92rem}
+.tools details[open]>summary{margin-bottom:.45rem}
+#outline ol{list-style:none;padding:0;margin:.25rem 0 0;max-height:15rem;overflow:auto}
+#outline button{display:block;text-align:start;border:0;background:transparent;padding:.25rem .36rem;color:var(--accent-ink);word-break:break-word}
+#outline button:hover,#outline button:focus-visible{background:var(--hover)}
+#outline .outline-level-2{padding-inline-start:.65rem}#outline .outline-level-3{padding-inline-start:1.3rem}
+#snippet-name{width:100%;background:var(--input);font:inherit;border:1px solid var(--line);border-radius:var(--control-radius);padding:.38rem;margin-bottom:.45rem}
+#save-snippet{margin-bottom:.55rem}.draft-option{display:flex;align-items:center;gap:.22rem}
+:where(.toolbar,.tools,.preview-header) button:disabled{opacity:.58;cursor:default}
+@media(forced-colors:active){:where(.toolbar,.tools,.preview-header,.appearance) :where(button,input,textarea,select,summary):focus-visible{outline-color:Highlight}}
+
+/* The host sets its writing frame; library styles don't own application spacing. */
+.sheet{--ble-editor-min-height:20rem;--ble-editor-padding-block:1rem 3rem;--ble-line:var(--line);--ble-accent:var(--accent-ink)}
+
+.appearance select{margin:0;background:var(--surface)}

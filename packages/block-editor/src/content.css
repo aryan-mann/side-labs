@@ -1,0 +1,29 @@
+/* Shared semantic content styles. Host typography and color-scheme are inherited. */
+:where(.ble-editor,.ble-readonly){box-sizing:border-box;overflow-wrap:anywhere;line-height:var(--ble-prose-leading,1.65);white-space:pre-wrap}
+.ble-editor pre,.ble-readonly pre{white-space:pre-wrap}
+.ble-editor p,.ble-readonly p{margin:.45em 0 .75em}
+.ble-editor ul,.ble-editor ol,.ble-readonly ul,.ble-readonly ol{padding-inline-start:1.6rem}
+.ble-editor li p,.ble-readonly li p{margin:.15em 0}
+.ble-editor h1,.ble-editor h2,.ble-editor h3,.ble-readonly h1,.ble-readonly h2,.ble-readonly h3{line-height:1.22;margin:.8em 0 .35em}
+.ble-editor code,.ble-readonly code{background:light-dark(#ebedf5,#303b55);color:var(--ble-code-foreground,light-dark(#24316a,#dbe3ff));border-radius:.25rem;padding:.1em .2em}
+.ble-visual{white-space:normal;margin:.9em 0;border-radius:var(--ble-block-radius,.65rem)}
+.ble-editor a,.ble-readonly a{color:var(--ble-link,light-dark(#3048bd,#a7b8ff));text-decoration:underline}
+.ble-editor blockquote,.ble-readonly blockquote{margin:.7em 0;padding:.1em .85em;border-inline-start:3px solid light-dark(#a5b3dc,#7588bd);color:light-dark(#35466c,#becbee)}
+.ble-callout{margin:.7em 0;padding:.65em .9em;border:1px solid light-dark(#ced8fa,#4b5d83);border-radius:.45rem;background:light-dark(#f0f4ff,#252f49);color:light-dark(#263964,#dbe4ff)}
+.ble-editor pre,.ble-readonly pre{border:1px solid light-dark(#dce3f3,#3b4965);background:light-dark(#f3f6ff,#20293b);border-radius:.45rem;padding:.65em .85em;tab-size:4}
+.ble-editor pre code,.ble-readonly pre code{background:none;border-radius:0;padding:0}
+.ble-editor .ble-tasks,.ble-readonly .ble-tasks{padding-inline-start:0;list-style:none}
+.ble-tasks>li{display:flex;align-items:baseline;gap:.5em}
+.ble-tasks>li input{margin:.2em .08em 0;border-radius:.18rem;appearance:auto;accent-color:var(--ble-accent,light-dark(#4255cf,#a3b2ff));flex:none}
+.ble-tasks>li>div{min-width:0;flex:1}
+/* Native document structures. The editor and reader share presentation. */
+.ble-table{max-width:100%;overflow:auto;margin:.8em 0;border-radius:.45rem;border:1px solid var(--ble-line,light-dark(#d5daeb,#465167))}
+.ble-table table{width:100%;border-collapse:collapse;text-align:start;table-layout:auto}
+.ble-table :is(td,th){min-width:5rem;border-block-end:1px solid var(--ble-line,light-dark(#d5daeb,#465167));border-inline-end:1px solid var(--ble-line,light-dark(#d5daeb,#465167));padding:.28rem .6rem;text-align:start;vertical-align:top}
+.ble-table tr:last-child>*{border-block-end:0}.ble-table tr>*:last-child{border-inline-end:0}
+.ble-table th{background:var(--ble-soft-surface,light-dark(#f1f3f9,#2b3548))}.ble-table p{margin:.1em 0}
+.ble-toggle{position:relative;margin:.7em 0;border:1px solid var(--ble-line,light-dark(#d5daeb,#465167));border-radius:.45rem;padding:.45em .75em}
+.ble-toggle-summary{font-weight:650;cursor:pointer}
+.ble-toggle-body{padding-inline-start:1.55rem}.ble-toggle[data-open=false] .ble-toggle-body{display:none}
+.ble-columns{display:grid;gap:.65rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));margin:.8em 0}
+.ble-column{min-width:0;border:1px solid var(--ble-line,light-dark(#d5daeb,#465167));border-radius:.45rem;padding:.25em .55em}

@@ -1,0 +1,40 @@
+/* Optional default chrome. Only library controls are styled here, not host form descendants. */
+.ble-shell{
+  --_ble-accent:var(--ble-accent,light-dark(#4255cf,#a3b2ff));
+  --_ble-line:var(--ble-line,light-dark(#d5daeb,#465167));
+  --_ble-background:var(--ble-background,light-dark(#fff,#232a37));
+  --_ble-foreground:var(--ble-popup-foreground,light-dark(#172549,#e3eaf8));
+  --_ble-hover:var(--ble-hover,light-dark(#e8ebfc,#374463));
+  --_ble-control-radius:var(--ble-control-radius,.35rem);
+}
+:where(.ble-shell,.ble-readonly){--_ble-focus:var(--ble-focus-ring,light-dark(rgb(78 86 99 / .68),rgb(201 209 224 / .68)))}
+.ble-editor{outline:none;border-radius:var(--ble-editor-radius,.65rem)}
+.ble-editor:focus-visible{outline:1px solid var(--_ble-focus);outline-offset:-1px}
+.ble-editor:focus .ProseMirror-selectednode:not(:focus-within){outline:1px solid var(--_ble-focus);outline-offset:1px}
+:where(.ble-grip,.ble-action,.ble-toggle-button,.ble-link-form input,.ble-tasks>li>input):focus-visible{outline:1px solid var(--_ble-focus);outline-offset:1px}
+.ble-grip{padding:0;border:0;border-radius:var(--_ble-control-radius);background:transparent;color:var(--ble-muted,light-dark(#536182,#acb9d1));font:inherit;font-size:1.2rem}
+.ble-grip:is(:hover,:focus-visible),.ble-toggle-button:hover{background:var(--_ble-hover,light-dark(#e8ebfc,#374463));color:inherit}
+.ble-guide{border-radius:1px;background:var(--_ble-accent)}
+.ble-menu{background:var(--_ble-background);border:1px solid var(--_ble-line);border-radius:var(--ble-popup-radius,.6rem);box-shadow:var(--ble-popup-shadow,0 .4rem 1.2rem light-dark(#26335e2a,#0007));padding:.3rem;color:var(--_ble-foreground);font-size:var(--ble-ui-size,.875rem);line-height:1.35}
+.ble-menu>.ble-action,.ble-menu-empty,.ble-convert{display:block;text-align:start;width:100%;padding:.4rem .55rem;overflow-wrap:anywhere}
+.ble-action{border:0;background:transparent;border-radius:var(--_ble-control-radius);color:inherit;font:inherit;cursor:pointer;box-sizing:border-box}
+.ble-action:hover,.ble-menu .ble-current{background:var(--_ble-hover)}
+.ble-action:disabled{color:var(--ble-muted,light-dark(#69768f,#a3aec4));cursor:default;background:none}
+.ble-convert{border-top:1px solid var(--_ble-line);margin-top:.24rem;font-size:.76rem;font-weight:700;color:var(--ble-muted,light-dark(#405279,#b3c1df))}
+.ble-link-form{padding:.45rem;display:grid;gap:.35rem}
+.ble-link-form label{display:grid;gap:.2rem;font-weight:600;font-size:.83rem}
+.ble-link-form input{display:block;width:100%;box-sizing:border-box;border:1px solid var(--_ble-line);border-radius:var(--_ble-control-radius);padding:.35rem;font:inherit;color:inherit;background:var(--ble-field-background,light-dark(#fff,#171d28))}
+.ble-link-form .ble-action,.ble-inspector-dismiss{padding:.3rem .5rem}
+.ble-control-error{margin:0;color:var(--ble-error,light-dark(#a01f3c,#ffabbc));font-size:.8rem;white-space:normal;overflow-wrap:anywhere}
+.ble-control-error:empty{display:none}
+.ble-inspector{padding:0;scroll-padding-block-start:2.75rem}
+.ble-inspector-header{position:sticky;inset-block-start:0;z-index:1;padding:.45rem .65rem;background:var(--_ble-background);border-block-end:1px solid var(--_ble-line)}
+.ble-inspector-header h2{margin:0;font:inherit;font-weight:650}
+.ble-inspector-dismiss{font-size:1.125rem;line-height:1}
+.ble-inspector-body{padding:.65rem}
+.ble-inline-tools{font-size:.76rem}
+.ble-inline-tools>.ble-action{width:auto;padding:.33rem .38rem;text-align:center}
+.ble-visual-quick{margin-block-end:.45rem;font-size:var(--ble-ui-size,.82rem)}
+.ble-visual-quick>.ble-action{padding:.25rem .5rem;border:1px solid var(--_ble-line);background:var(--_ble-background)}
+.ble-visual-quick>.ble-action:hover{background:var(--_ble-hover)}
+@media(forced-colors:active){:where(.ble-grip,.ble-action,.ble-toggle-button,.ble-link-form input,.ble-tasks>li>input,.ble-editor,.ble-editor .ProseMirror-selectednode):focus-visible{outline-color:Highlight}}

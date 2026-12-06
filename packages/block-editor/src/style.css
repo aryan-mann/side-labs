@@ -1,0 +1,4 @@
+/* The package build flattens these three layers into style.css. */
+@import './content.css';
+@import './editor.css';
+@import './theme.css';
