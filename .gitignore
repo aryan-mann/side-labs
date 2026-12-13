@@ -6,6 +6,9 @@ playwright-report/
 test-results/
 *.tgz
 release/
+apps/annotate-demo/.local/
+*.sqlite
+*.sqlite-*
 coverage/
 *.tsbuildinfo
 .DS_Store

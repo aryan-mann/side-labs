@@ -1,0 +1,83 @@
+.sla-viewer {
+  position: relative;
+  width: 100%;
+  overflow: auto;
+  min-width: 0;
+  overflow-anchor: none;
+}
+.sla-viewer[data-mode=continuous] {
+  height: var(--sla-viewport-height, 75dvh);
+  background: var(--sla-gutter, #e3e7e6);
+}
+.sla-slot { margin-inline: auto; background: white; }
+.sla-slot + .sla-slot { margin-top: 14px; }
+.sla-page {
+  position: relative;
+  isolation: isolate;
+  margin-inline: auto;
+  overflow: hidden;
+  direction: ltr;
+  color-scheme: light;
+  background: white;
+}
+.sla-page > canvas, .sla-marks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+}
+.sla-page[data-tool=box] { touch-action: none; cursor: crosshair; }
+.sla-page[data-tool=box] .sla-text { pointer-events: none; }
+.sla-text {
+  position: absolute;
+  left: 0;
+  top: 0;
+  --scale-round-x: 0.01px;
+  --scale-round-y: 0.01px;
+  transform-origin: 0 0;
+  text-align: left;
+  text-size-adjust: none;
+  -webkit-text-size-adjust: none;
+  line-height: 1;
+  font-weight: normal;
+  font-style: normal;
+  letter-spacing: normal;
+  word-spacing: normal;
+  forced-color-adjust: none;
+}
+.sla-text[data-main-rotation="90"] { transform: rotate(90deg) translateY(-100%); }
+.sla-text[data-main-rotation="180"] { transform: rotate(180deg) translate(-100%, -100%); }
+.sla-text[data-main-rotation="270"] { transform: rotate(270deg) translateX(-100%); }
+.sla-text :is(span, br) {
+  position: absolute;
+  white-space: pre;
+  transform-origin: top left;
+  color: transparent;
+  cursor: text;
+  -webkit-user-select: text;
+  user-select: text;
+  font-size: calc(var(--font-height, 0px) * var(--total-scale-factor) * var(--min-font-size, 1));
+  transform: rotate(var(--rotate, 0deg)) scaleX(var(--scale-x, 1)) scale(calc(1 / var(--min-font-size, 1)));
+}
+.sla-text span::selection { color: transparent; background: #528aff66; }
+.sla-marks > div, .sla-preview {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+.sla-highlight {
+  background: var(--sla-highlight, #ffce364f);
+  mix-blend-mode: multiply;
+}
+.sla-box {
+  border: 2px solid var(--sla-box, #2071c9);
+  background: var(--sla-box-fill, #2071c911);
+}
+.sla-preview { border-style: dashed; }
+.sla-marks .sla-box[data-active] { outline: 2px solid var(--sla-active, #9b4600); }
+.sla-marks .sla-highlight[data-active] {
+  background: var(--sla-highlight-active, #ffc52c80);
+  box-shadow: inset 0 -1px var(--sla-active, #ae7d12);
+}

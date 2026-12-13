@@ -1,9 +1,11 @@
 # Side Labs
 
-A private npm workspaces monorepo for reusable packages. Its first package is a framework-free block editor inspired by BlockNote’s authoring UX, without a BlockNote dependency or fork.
+A private npm workspaces monorepo for reusable web libraries and their standalone demos.
 
 | Path | Role |
 | --- | --- |
+| [`packages/annotate/`](packages/annotate/) | `@side-labs/annotate` PDF viewer, text highlights, box anchors and optional React bindings. |
+| [`apps/annotate-demo/`](apps/annotate-demo/) | React demo with in-memory notes and an optional SQLite preview. |
 | [`packages/block-editor/`](packages/block-editor/) | `@side-labs/block-editor`: editor, portable document API, optional media and interchange. |
 | [`apps/block-editor-demo/`](apps/block-editor-demo/) | Private local demo consuming the package’s public exports. Not an npm workspace package. |
 | [`tests/`](tests/) | Node format tests, Chromium demo and independent host tests. |
@@ -13,7 +15,7 @@ Use the root npm lockfile for workspace packages. Add another reusable library a
 
 ## Quick start
 
-From the repository root (Node 22.12+, Node 24 recommended):
+From the repository root with Node 24
 
 ```sh
 npm ci
@@ -21,6 +23,15 @@ npm run dev
 ```
 
 Open **http://127.0.0.1:4173** and see the [demo guide](apps/block-editor-demo/README.md). The dev server binds only to loopback.
+
+## Annotate package
+
+[`@side-labs/annotate`](packages/annotate/README.md) exports a DOM viewer, an optional React binding and a stylesheet. The [demo](apps/annotate-demo/README.md) owns the toolbar, conversations and storage adapters.
+
+```sh
+npm run dev:annotate        # http://127.0.0.1:4180
+npm run pack:annotate       # Build a private tarball in release/
+```
 
 ## Block editor package
 
@@ -50,7 +61,7 @@ Direct ProseMirror provides the schema, editable view, DOM/selection machinery, 
 - Rendering creates DOM elements and text nodes. Custom renderers/validators are trusted application code; the schema cannot make an unsafe host renderer safe. For custom HTML UI, register a host component that renders DOM from validated JSON props; the editor does not store or execute raw HTML.
 - This slice omits mobile/cross-browser drag certification, drag auto-scroll, multi-block/nested-item dragging, virtualization, automatic publishing/sync, full accessibility certification, CMS/auth/database/chat and real-time collaboration. The native browser proof is Chromium only. No claim of BlockNote parity.
 
-## Private Tailscale preview
+## Block editor Tailscale preview
 
 To run the production demo on the host's tailnet for the host's Tailscale account only, build first (`npm run build`), then run `node scripts/tailnet-preview.mjs 8450` under an available terminal manager. It uses a dedicated HTTPS port with Tailscale Serve, not Funnel, and serves only the built demo. The launcher refuses a port already assigned to Serve or Funnel. Stop it with Ctrl+C. This host-only helper is not part of the npm tarball.
 

@@ -6,10 +6,13 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "npm run build:package && vite --host 127.0.0.1 --port 4173 --strictPort",
-    "build:package": "npm run build --workspace @side-labs/block-editor",
-    "build": "npm run build:package && vite build",
-    "check": "npm run build:package && tsc -p apps/block-editor-demo/tsconfig.json --noEmit",
+    "dev": "npm run build --workspace @side-labs/block-editor && vite --host 127.0.0.1 --port 4173 --strictPort",
+    "build:package": "npm run build --workspaces",
+    "build": "npm run build:package && vite build && npm run build:annotate-demo",
+    "build:annotate-demo": "vite build apps/annotate-demo --base /annotate/ --outDir ../../dist-demo/annotate --emptyOutDir",
+    "dev:annotate": "npm run build --workspace @side-labs/annotate && vite apps/annotate-demo --host 127.0.0.1 --port 4180 --strictPort",
+    "pack:annotate": "mkdir -p release && npm pack --workspace @side-labs/annotate --pack-destination release",
+    "check": "npm run build:package && tsc -p apps/block-editor-demo/tsconfig.json --noEmit && tsc -p apps/annotate-demo/tsconfig.json --noEmit",
     "test": "npm run build && node --test tests/*.test.mjs",
     "test:browser": "playwright test",
     "measure": "npm run build && node scripts/measure.mjs && playwright test --grep 'large post'"
@@ -17,7 +20,13 @@
   "devDependencies": {
     "@playwright/test": "^1.58.0",
     "@types/mdast": "^4.0.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
     "esbuild": "^0.27.0",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "6.5.438",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
     "typescript": "^5.9.3",
     "vite": "^7.3.0"
   }
