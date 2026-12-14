@@ -32,6 +32,7 @@
 }
 .sla-page[data-tool=box] { touch-action: none; cursor: crosshair; }
 .sla-page[data-tool=box] .sla-text { pointer-events: none; }
+.sla-page[data-lasso], .sla-page[data-lasso] .sla-text span { cursor: crosshair; }
 .sla-text {
   position: absolute;
   left: 0;

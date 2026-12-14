@@ -25,6 +25,7 @@ export function InkTools({ source, layer, mode, group, page, zoom, setZoom, note
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState(false);
   const [tool, setTool] = useState<InkOptions['tool']>('pen');
+  const [selected, setSelected] = useState<string[]>([]);
   const [pen, setPen] = useState(pens[0]);
   const [marker, setMarker] = useState(markers[0]);
   const [width, setWidth] = useState(2.5);
@@ -42,12 +43,16 @@ export function InkTools({ source, layer, mode, group, page, zoom, setZoom, note
   const isHidden = (name: string, n: number) => hidden.includes(key(name,0)) || hidden.includes(key(name,n));
   const current = strokes.filter(s => s.anchor.page === page && s.layerId === layerId);
   const visible = strokes.filter(s => !isHidden(s.layerId,s.anchor.page));
+  const selection = new Set(selected);
+  const chosen = visible.filter(s => s.layerId === layerId && selection.has(s.id));
   const journal = history[scope] ?? { undo: [], redo: [] };
   const color = tool === 'marker' ? marker : pen;
 
   function apply({add,remove}: Change) {
     const ids = new Set(remove.map(s => s.id));
-    setNotes(all => [...all.filter(s => !ids.has(s.id)), ...add]);
+    const replacements = new Map(add.map(s => [s.id,s]));
+    setNotes(all => [...all.filter(s => !ids.has(s.id) || replacements.has(s.id))
+      .map(s => replacements.get(s.id) ?? s), ...add.filter(s => !ids.has(s.id))]);
   }
   function commit(change: Change, at = scope) {
     apply(change);
@@ -61,14 +66,18 @@ export function InkTools({ source, layer, mode, group, page, zoom, setZoom, note
     setHistory({ ...history, [scope]: { ...journal, [from]: journal[from].slice(0,-1), [to]: [...journal[to], change] } });
   }
   function toggle(name: string, n: number) {
+    if (name === layerId) setSelected([]);
     const id = key(name,n);
     setHidden(h => h.includes(id) ? h.filter(k => k !== id) : [...h,id]);
   }
   function activate(name: string) {
+    setSelected([]);
     select(name);
     setHidden(h => h.filter(id => id !== key(name,0) && id !== key(name,page)));
     document.getElementById('ink-layers')?.hidePopover();
   }
+
+  useLayoutEffect(() => { setSelected([]); }, [tool,mode,page]);
 
   useLayoutEffect(() => {
     layer.update({
@@ -77,6 +86,13 @@ export function InkTools({ source, layer, mode, group, page, zoom, setZoom, note
       layerId, color, size: tool === 'marker' ? width * 5 : width,
       input: mode === 'write' ? 'pen-and-mouse' : 'auto',
       tool: mode === 'read' ? 'off' : tool, zoom, onZoom: setZoom,
+      selectedIds: selected, onSelectionChange: setSelected,
+      onTransform(changes) {
+        const anchors = new Map(changes.map(c => [c.id,c.anchor]));
+        const remove = chosen.filter(s => anchors.has(s.id));
+        const add = remove.map(s => ({ ...s, anchor: anchors.get(s.id)! }));
+        if (remove.length) commit({add,remove},key(layerId,remove[0].anchor.page));
+      },
       onStroke(anchor, name) {
         if (isHidden(name,anchor.page)) return;
         const mark: InkNote = { id: crypto.randomUUID(), set: group, layerId: name, anchor, comment: '',
@@ -102,12 +118,17 @@ export function InkTools({ source, layer, mode, group, page, zoom, setZoom, note
 
   if (mode !== 'write') return null;
   return <div className="ink-tools" role="group" aria-label="Handwriting">
-    {(['pen','marker','eraser'] as const).map((brush,i) => {
-      const label = ['Pen', 'Highlighter', partial ? 'Partial eraser' : 'Stroke eraser'][i];
+    {(['pen','marker','eraser','select'] as const).map((brush,i) => {
+      const label = ['Pen', 'Highlighter', partial ? 'Partial eraser' : 'Stroke eraser', 'Select ink'][i];
       return <button key={brush} title={label} aria-label={label} aria-pressed={tool === brush}
         onClick={() => setTool(brush)}><Icon name={brush === 'marker' ? 'highlight' : brush} /></button>;
     })}
-    {tool === 'eraser' ?
+    {tool === 'select' ?
+      <button title="Delete selected ink" aria-label="Delete selected ink" disabled={!chosen.length}
+        onClick={() => {
+          commit({add:[],remove:chosen},key(layerId,chosen[0].anchor.page));
+          setSelected([]);
+        }}><Icon name="trash"/></button> : tool === 'eraser' ?
       <button title="Eraser settings" aria-label="Eraser settings" popoverTarget="ink-eraser">
         <i style={{border:'1.5px solid currentColor', background: partial ? 'transparent' : 'currentColor'}}/><Icon name="down"/>
       </button> :
@@ -123,7 +144,8 @@ export function InkTools({ source, layer, mode, group, page, zoom, setZoom, note
     <button className="layer-trigger" title="Ink layers" aria-label="Ink layers" popoverTarget="ink-layers">
       <Icon name={isHidden(layerId,page) ? 'hidden' : 'layers'}/><span>{layerId}</span><Icon name="down"/>
     </button>
-    <output title="Input and pressure" ref={readout}>Pressure</output>
+    {tool === 'select' ? <output>{chosen.length ? chosen.length + ' selected' : 'Circle ink'}</output> :
+      <output title="Input and pressure" ref={readout}>Pressure</output>}
     {isHidden(layerId,page) && <button className="unhide" onClick={() => activate(layerId)}>Show hidden ink</button>}
     <div id="ink-eraser" className="ink-popup" popover="auto">
       <button aria-pressed={partial} onClick={() => setPartial(true)}>Erase part of a stroke</button>

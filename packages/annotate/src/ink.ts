@@ -2,6 +2,7 @@ import { getStroke } from 'perfect-freehand';
 import type { Annotation, PdfSurface } from './model.js';
 import { navigation } from './gestures.js';
 import { splitInk } from './cut.js';
+import { createLasso } from './lasso.js';
 export { splitInk };
 
 /** x, y, normalized pressure and elapsed milliseconds. */
@@ -23,7 +24,12 @@ export type InkMark = Annotation<PdfInk> & { readonly layerId: string };
 export interface InkOptions {
   strokes: readonly InkMark[];
   layerId: string;
-  tool: 'pen' | 'marker' | 'eraser' | 'off';
+  tool: 'pen' | 'marker' | 'eraser' | 'select' | 'off';
+  /** Controlled selection of ink on the active layer. */
+  selectedIds?: readonly string[];
+  onSelectionChange?: (ids: string[]) => void;
+  /** One batch per completed move, proportional resize or rotation. */
+  onTransform?: (changes: { id: string; anchor: PdfInk }[]) => void;
   /** In auto mode the mouse remains available for text selection. */
   input?: 'auto' | 'pen-and-mouse';
   color: string;
@@ -141,11 +147,12 @@ export function createInkLayer() {
     svg.append(group);
     element.append(svg);
     const nodes = new Map<InkMark, SVGPathElement>();
+    const lasso = createLasso(svg, surface, nodes, hitsInk);
     const events = new AbortController();
     const listener = { signal: events.signal, capture: true };
     let draw: {
       id: number; type: string; start: number; inverse: DOMMatrix; layerId: string;
-      stroke: PdfInk; points: InkPoint[]; erase: boolean; erased: Set<string>;
+      stroke: PdfInk; points: InkPoint[]; erase: boolean; erased: Set<string>; select: boolean;
       partial: boolean; radius: number; cuts: Map<InkMark, PdfInk[]>; dirty: Set<InkMark>;
     } | undefined;
     let frame = 0;
@@ -153,6 +160,7 @@ export function createInkLayer() {
     function preview() {
       frame = 0;
       if (!draw) return;
+      if (draw.select) return lasso.preview(draw.points);
       // Always include the current tip, with the same geometry as the saved line.
       if (!draw.erase) live.setAttribute('d', pathData(draw.stroke));
       else {
@@ -212,6 +220,7 @@ export function createInkLayer() {
       for (const path of nodes.values()) path.style.visibility = '';
       nav.end();
       if (element.hasPointerCapture(result.id)) element.releasePointerCapture(result.id);
+      if (result.select) return lasso.finish(result.points, commit ? options : undefined);
       if (!commit || !options) return;
       if (!result.erase) options.onStroke(result.stroke, result.layerId);
       else if (result.cuts.size) options.onPartialErase?.(
@@ -221,13 +230,16 @@ export function createInkLayer() {
 
     function refresh() {
       const active = options && options.tool !== 'off';
-      if (!active || draw && draw.layerId !== options?.layerId) finish(false);
+      if (!active || draw && (draw.layerId !== options?.layerId || draw.select && options?.tool !== 'select')) finish(false);
       nav.refresh();
       element.toggleAttribute('data-inking', !!active);
+      element.toggleAttribute('data-lasso', options?.tool === 'select');
       const visible = new Set(options?.strokes.filter(m => m.anchor.page === page && m.anchor.documentId === documentId));
       for (const [mark, path] of nodes) if (!visible.has(mark)) { path.remove(); nodes.delete(mark); }
+      let previous: SVGPathElement | undefined;
       for (const mark of visible) {
-        if (nodes.has(mark)) continue;
+        const existing = nodes.get(mark);
+        if (existing) { previous = existing; continue; }
         const path = doc.createElementNS(ns, 'path');
         path.dataset.inkId = mark.id;
         style(path, mark.anchor);
@@ -236,9 +248,12 @@ export function createInkLayer() {
           bounds.set(mark.anchor, strokeBounds(mark.anchor));
         }
         path.setAttribute('d', paths.get(mark.anchor)!);
-        group.insertBefore(path, live);
+        // Replacing a transformed stroke must preserve its stacking order.
+        group.insertBefore(path, previous ? previous.nextSibling : group.firstChild);
+        previous = path;
         nodes.set(mark, path);
       }
+      lasso.refresh(options);
     }
 
     element.addEventListener('pointerdown', e => {
@@ -257,7 +272,7 @@ export function createInkLayer() {
       };
       const inverse = matrix.inverse();
       draw = { id: e.pointerId, type: e.pointerType, layerId: options.layerId, start: e.timeStamp,
-        inverse, stroke, points, erased: new Set(), erase,
+        inverse, stroke, points, erased: new Set(), erase, select: !erase && options.tool === 'select',
         radius: (options.eraserRadius ?? 8) * Math.hypot(inverse.a, inverse.b),
         partial: !!options.onPartialErase, cuts: new Map(), dirty: new Set() };
       style(live, stroke);
@@ -284,7 +299,11 @@ export function createInkLayer() {
       if (options && options.tool !== 'off') e.preventDefault();
     }, listener);
     window.addEventListener('blur', () => finish(false), listener);
-    doc.addEventListener('keydown', e => { if (e.key === 'Escape') finish(false); }, listener);
+    doc.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      if (draw) finish(false);
+      else if (lasso.hasSelection()) options?.onSelectionChange?.([]);
+    }, listener);
     pages.add(refresh);
     refresh();
     return () => {
@@ -292,6 +311,7 @@ export function createInkLayer() {
       events.abort();
       svg.remove();
       element.removeAttribute('data-inking');
+      element.removeAttribute('data-lasso');
       pages.delete(refresh);
       if (!pages.size) { nav.destroy(); gestures = undefined; }
     };

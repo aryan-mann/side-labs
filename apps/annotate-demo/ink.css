@@ -43,6 +43,7 @@ main:has(.ink-tools) {
   .ink-tools .icon.down { display: none; }
 }
 @media (max-width: 360px) {
+  .ink-tools button { min-width: 36px; padding-inline: 4px; }
   header .identity button { min-width: 21px; padding: 0; }
   header nav .jump { gap: 2px; padding-inline: 1px; }
   header nav .picker { min-width: 28px; }

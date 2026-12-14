@@ -16,7 +16,7 @@ From the Side Labs root, run `npm run pack:annotate` to build the private ESM ar
 In a Vite consumer, install the tarball and its PDF.js peer together. React 18.2 or 19 is needed only for the React entry point.
 
 ```sh
-npm install /path/to/side-labs-annotate-0.3.1.tgz pdfjs-dist@6.5.438
+npm install /path/to/side-labs-annotate-0.4.0.tgz pdfjs-dist@6.5.438
 ```
 
 Configure the matching worker once in the browser before mounting. Use the same PDF.js installation for this import and the package peer. Import the stylesheet once for correct positioning. For server rendering, put the following setup in the client entry point. Importing the library alone does not initialize PDF.js.
@@ -204,6 +204,8 @@ const viewer = mountPdfViewer(document.getElementById('reader')!, {
 
 - The default input policy accepts pens, keeps mouse selection and pans with fingers. Use `input: 'pen-and-mouse'` for explicit writing mode. Tool `'off'` restores browser navigation with saved strokes still visible. Supply `zoom` and `onZoom` for combined two-finger panning and pinch scaling between 1× and 3×, or omit them for browser pinch.
 - Pen and marker strokes store tuples of PDF x, y, pressure and elapsed milliseconds. Size is in PDF user units. The renderer uses perfect-freehand with pressure simulation disabled. `canWrite(page)` can block edits while a layer is hidden.
+- For lasso selection use `tool: 'select'`, pass `selectedIds` and feed the result of `onSelectionChange(ids)` back into `update`. Keep IDs unique and clear selection when switching tools, documents or layers. A tap selects the topmost stroke. A loop selects strokes with at least half their length inside it on that page and layer. A blank tap or Escape clears the selection.
+- Provide `onTransform(changes)` to save moves, rotations and proportional resizes. Each completed gesture produces a batch of `{ id, anchor }` pairs. Replace the corresponding anchors together, preserving IDs, order and metadata. Rotation and scale are applied to PDF coordinates, and the brush scales with the stroke. Escape while dragging cancels the preview. The host can also delete the selected IDs or offer other actions. The lasso leaves text highlights and region comments anchored to the PDF.
 - The eraser operates on the active layer. Set `eraserRadius` in CSS pixels (default 8). By default `onErase(ids)` removes entire strokes. Supply `onPartialErase(changes)` to receive one batch of `{ id, fragments }` per gesture instead. Replace each original with its remaining `PdfInk` fragments, assigning IDs and carrying over metadata. An empty array removes the stroke. Apply the batch as one undo step.
 - `splitInk(stroke, from, to, radius)` cuts a sampled centerline in page units, with room for round caps. It interpolates pressure and time at cut points. A miss returns the original stroke in a one-element array. A cut through a broad marker separates the line across its width, so the eraser cannot carve a narrow channel inside it.
 - Store ink independently of text and box annotations. Filter the supplied strokes by document, page and layer for visibility. The host owns IDs, metadata, history, synchronization and export. The DOM-independent `inkOutline` and `hitsInk` functions accept an `InkStroke` without PDF-specific fields.

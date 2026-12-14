@@ -19,6 +19,7 @@ Choose **Try handwriting** to open the included [three-page practice sheet](publ
 
 - Try light and firm strokes, short dots and fast loops. The tablet toolbar shows the input type and latest pressure. Drag one or two fingers to pan. Pinch to zoom around the moving midpoint.
 - Choose pen, marker or eraser. The color button also sets width. The eraser cuts through ink by default. Tap the circle beside it to adjust size or choose **Erase whole strokes**. Undo and redo operate on the current page and active layer.
+- Choose **Select ink** (the lasso). Tap one stroke or draw around several with the pen or mouse. Drag inside to move, pull a corner to resize proportionally, or drag the round arrow to rotate. The trash button deletes the selection. Tap outside to deselect. Each edit takes one undo. Selection covers handwriting and marker strokes on one page of the active layer.
 - Open **Ink layers** to create a named layer, switch layers, toggle visibility, clear a page or download a PDF. Layer names persist with their strokes. Visibility and history are session controls.
 - The download copies the source plus visible ink in the active set. It writes PDF Ink annotations, pressure-sensitive appearances and an embedded JSON file with stroke samples and metadata. It adds PDF layer groups when the source has no existing layer configuration. Other viewers vary in their support. Importing the embedded data back into this demo is not implemented. Keep the original document and SQLite data for editing.
 
