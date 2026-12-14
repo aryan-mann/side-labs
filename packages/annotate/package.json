@@ -1,9 +1,9 @@
 {
   "name": "@side-labs/annotate",
-  "version": "0.4.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "Web PDF viewer and anchored annotation overlays with optional React bindings",
+  "description": "Web PDF viewer with text highlights, boxes, pressure-sensitive ink and optional React bindings",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/aryan-mann/side-labs.git",

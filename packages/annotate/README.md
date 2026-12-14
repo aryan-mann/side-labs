@@ -1,6 +1,6 @@
 # @side-labs/annotate
 
-Browser PDF viewer with single-page and continuous modes, selectable text, highlights and boxes. Optional React bindings wrap the same DOM renderer. The host owns the file, page controls, comment UI, storage and permissions.
+Browser PDF viewer with single-page and continuous modes, selectable text, highlights, boxes and optional pressure-sensitive handwriting. React bindings wrap the same DOM renderer. The host owns the file, controls, storage, history, export and permissions.
 
 ## Install and configure
 
@@ -11,12 +11,12 @@ Browser PDF viewer with single-page and continuous modes, selectable text, highl
 | `@side-labs/annotate/ink` | Optional pressure-sensitive vector overlay and stroke geometry |
 | `@side-labs/annotate/style.css` | Page layout, selectable text layer and annotation overlays |
 
-From the Side Labs root, run `npm run pack:annotate` to build the private ESM archive in `release/`. It includes TypeScript declarations. The package has no dependency on a server, database, routing or chat provider.
+Download the private ESM archive from the [Annotate 0.2.0 release](https://github.com/aryan-mann/side-labs/releases/tag/annotate-v0.2.0), or check out `annotate-v0.2.0` and run `npm ci` and `npm run pack:annotate` at the Side Labs root. The archive in `release/` includes TypeScript declarations. The package has no dependency on a server, database, routing or chat provider.
 
 In a Vite consumer, install the tarball and its PDF.js peer together. React 18.2 or 19 is needed only for the React entry point.
 
 ```sh
-npm install /path/to/side-labs-annotate-0.4.0.tgz pdfjs-dist@6.5.438
+npm install /path/to/side-labs-annotate-0.2.0.tgz pdfjs-dist@6.5.438
 ```
 
 Configure the matching worker once in the browser before mounting. Use the same PDF.js installation for this import and the package peer. Import the stylesheet once for correct positioning. For server rendering, put the following setup in the client entry point. Importing the library alone does not initialize PDF.js.
@@ -174,6 +174,8 @@ export function attach(element: HTMLElement, options: PdfViewerOptions) {
 Pass complete options to each update. Destroy on unmount. This lifecycle also fits a Svelte action. A future file adapter can reuse `Annotation<Anchor, Comment>` and define a different anchor union.
 
 ## Handwriting
+
+Upgrading from 0.1.0 keeps existing highlight and box anchors unchanged. Handwriting is opt-in. Store ink as a separate kind and validate it with `isPdfInk`. Use the matching release stylesheet so a zoomed page fills its slot during redraw.
 
 Keep one `createInkLayer()` instance per viewer. Pass its stable `mount` function to the DOM or React viewer as `pageOverlay`. The viewer mounts the overlay after the first render and updates it when the page changes size. Zoom keeps the last painted page visible while PDF.js renders at the new resolution. The overlay detaches when the page leaves the render window. Use `update` to set the current controls and visible ink. Validate stored anchors with `isPdfInk` and verify layer permissions in the host.
 

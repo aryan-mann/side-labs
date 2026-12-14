@@ -4,7 +4,7 @@ A private npm workspaces monorepo for reusable web libraries and their standalon
 
 | Path | Role |
 | --- | --- |
-| [`packages/annotate/`](packages/annotate/) | `@side-labs/annotate` PDF viewer, text highlights, box anchors and optional React bindings. |
+| [`packages/annotate/`](packages/annotate/) | `@side-labs/annotate` PDF viewer, text highlights, box anchors, handwriting and optional React bindings. |
 | [`apps/annotate-demo/`](apps/annotate-demo/) | React demo with in-memory notes and an optional SQLite preview. |
 | [`packages/block-editor/`](packages/block-editor/) | `@side-labs/block-editor`: editor, portable document API, optional media and interchange. |
 | [`apps/block-editor-demo/`](apps/block-editor-demo/) | Private local demo consuming the package’s public exports. Not an npm workspace package. |
@@ -26,7 +26,7 @@ Open **http://127.0.0.1:4173** and see the [demo guide](apps/block-editor-demo/R
 
 ## Annotate package
 
-[`@side-labs/annotate`](packages/annotate/README.md) exports a DOM viewer, an optional React binding and a stylesheet. The [demo](apps/annotate-demo/README.md) owns the toolbar, conversations and storage adapters.
+[`@side-labs/annotate`](packages/annotate/README.md) exports a DOM viewer, optional React bindings, a pressure-sensitive ink layer and a stylesheet. The [demo](apps/annotate-demo/README.md) owns the toolbar, history, conversations, PDF export and storage adapters. [Download Annotate 0.2.0](https://github.com/aryan-mann/side-labs/releases/tag/annotate-v0.2.0) or build it locally.
 
 ```sh
 npm run dev:annotate        # http://127.0.0.1:4180
