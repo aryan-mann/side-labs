@@ -1,5 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 import { isPdfAnchor } from '@side-labs/annotate';
+import { isPdfInk } from '@side-labs/annotate/ink';
 
 export function openStore(path, documentId) {
   const db = new DatabaseSync(path);
@@ -27,7 +28,10 @@ export function openStore(path, documentId) {
             (note.draft !== undefined && typeof note.draft !== 'string') ||
             (note.messages !== undefined && (!Array.isArray(note.messages) || note.messages.some(message =>
               !['comment', 'question', 'mock'].includes(message?.kind) || typeof message.text !== 'string' || !message.text.trim()))) ||
-            typeof note.comment !== 'string' || !isPdfAnchor(note.anchor) || note.anchor.documentId !== documentId) return 400;
+            typeof note.comment !== 'string' || note.anchor?.documentId !== documentId) return 400;
+        if (note.anchor.kind === 'ink') {
+          if (!isPdfInk(note.anchor) || typeof note.layerId !== 'string' || !note.layerId.trim() || note.layerId.length > 80) return 400;
+        } else if (!isPdfAnchor(note.anchor)) return 400;
         ids.add(note.id);
       }
       return save.run(JSON.stringify(body.notes), documentId, body.revision).changes === 1 ? 200 : 409;

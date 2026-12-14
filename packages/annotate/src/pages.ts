@@ -11,6 +11,7 @@ type LivePage = {
   rendering?: RenderTask;
   layer?: TextLayer;
   binding?: ReturnType<typeof bindPage>;
+  detach?: () => void;
 };
 
 export function createPages(root: HTMLElement, pdf: PDFDocumentProxy, initial: PdfViewerOptions) {
@@ -52,6 +53,7 @@ export function createPages(root: HTMLElement, pdf: PDFDocumentProxy, initial: P
     }
     item.rendering?.cancel();
     item.layer?.cancel();
+    item.detach?.();
     item.binding?.destroy(!disposed);
     item.canvas.width = item.canvas.height = 0;
     item.surface.remove();
@@ -94,6 +96,14 @@ export function createPages(root: HTMLElement, pdf: PDFDocumentProxy, initial: P
 
   function slot(n: number) { return slots[continuous ? n - 1 : 0]; }
 
+  function attach(item: LivePage, page: number) {
+    item.detach?.();
+    const { width, height, transform } = item.view!;
+    item.detach = options.pageOverlay?.({
+      element: item.surface, scroller: root, documentId: options.documentId, page, width, height, transform,
+    });
+  }
+
   function render(n: number) {
     if (live.has(n)) return;
     const surface = doc.createElement('div');
@@ -135,6 +145,7 @@ export function createPages(root: HTMLElement, pdf: PDFDocumentProxy, initial: P
       if (live.get(n) !== item) return;
       item.rendering = item.layer = undefined;
       item.binding = bindPage(surface, text, view, { ...options, page: n });
+      attach(item, n);
       item.state = { documentId, page: n, phase: 'ready' };
       reportPage(item);
       options.onPageReady?.(n);
@@ -244,7 +255,10 @@ export function createPages(root: HTMLElement, pdf: PDFDocumentProxy, initial: P
       if (previous.mode !== next.mode || previous.zoom !== next.zoom || (navigate && (!continuous || !slot(requested)))) {
         layout(navigate ? requested : current, navigate ? 0 : fraction());
       } else {
-        for (const [page, item] of live) item.binding?.update({ ...next, page });
+        for (const [page, item] of live) {
+          item.binding?.update({ ...next, page });
+          if (item.binding && next.pageOverlay !== previous.pageOverlay) attach(item, page);
+        }
         if (navigate) {
           current = requested;
           root.scrollTop = slot(requested).offsetTop;

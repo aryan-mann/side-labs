@@ -2,6 +2,8 @@ import { StrictMode, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { PdfViewer } from '@side-labs/annotate/react';
+import { createInkLayer } from '@side-labs/annotate/ink';
+import { InkTools } from './ink-tools';
 import type { PdfAnchor, PdfLoadingState, PdfMode, PdfSection } from '@side-labs/annotate';
 import { Icon } from './icons';
 import { Navigation } from './navigation';
@@ -43,20 +45,24 @@ type ReaderProps = { documentId: string } & (
 function Reader({ source, documentId, initial }: ReaderProps) {
   const [page, setPage] = useState(() => initial ? Number(location.hash.match(/^#page=([1-9]\d*)$/)?.[1] ?? 1) : 1);
   const [count, setCount] = useState(0);
-  const [mode, setMode] = useState<PdfMode>(initial ? 'continuous' : 'single');
+  const practice = (initial ? initial.name : source.name) === 'pen-practice.pdf';
+  const [mode, setMode] = useState<PdfMode>(initial || practice ? 'continuous' : 'single');
+  const [ink] = useState(createInkLayer);
+  const [input, setInput] = useState<'auto' | 'read' | 'write'>(practice ? 'write' : 'auto');
   const [sections, setSections] = useState<PdfSection[] | null>(null);
   const [readingLine, setReadingLine] = useState(0);
   const [zoom, setZoom] = useState(1);
   const [box, setBox] = useState(false);
   const [pending, setPending] = useState<Note | null>(null);
-  const { notes, setNotes, status, flush } = useNotes(initial);
+  const { notes, setNotes, status, flush, reload } = useNotes(initial);
   const [group, setGroup] = useState('A');
   const [activeId, setActive] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [loading, setLoading] = useState<PdfLoadingState>({
     phase: 'loading', documentId, page: null, loaded: 0, total: null,
   });
-  const visible = useMemo(() => notes.filter(note => note.set === group), [notes, group]);
+  const visible = useMemo(() => notes.filter((note): note is Note =>
+    note.set === group && note.anchor.kind !== 'ink'), [notes, group]);
   const active = pending ?? visible.find(note => note.id === activeId);
   const selection = useSelection(anchor => {
     setPending({ id: crypto.randomUUID(), anchor, set: group, comment: '' });
@@ -136,7 +142,8 @@ function Reader({ source, documentId, initial }: ReaderProps) {
         <label className="picker" title="Zoom">
           {zoom === 1 ? 'Fit' : Math.round(zoom * 100) + '%'}<Icon name="down" />
           <select aria-label="Zoom" value={zoom} onChange={e => setZoom(Number(e.target.value))}>
-            <option value="1">Fit width</option><option value="1.25">125%</option><option value="1.5">150%</option>
+            {[...new Set([1,1.25,1.5,2,3,zoom])].sort((a,b) => a-b).map(z =>
+              <option key={z} value={z}>{z === 1 ? 'Fit width' : Math.round(z*100) + '%'}</option>)}
           </select>
         </label>
         <label className="picker" title={mode === 'continuous' ? 'Continuous scrolling' : 'Single page'}>
@@ -151,8 +158,13 @@ function Reader({ source, documentId, initial }: ReaderProps) {
         </label>
       </nav>
       <div className="tools">
-        <button title="Select text" aria-label="Select text" aria-pressed={!box} onClick={() => setBox(false)}>
+        <button title="Select text" aria-label="Select text" aria-pressed={!box && input !== 'write'}
+          onClick={() => { setBox(false); setInput('read'); }}>
           <Icon name="text" />
+        </button>
+        <button title="Handwriting" aria-label="Handwriting mode" aria-pressed={input === 'write' && !box}
+          onClick={() => { clearSelection(); setBox(false); setInput(input === 'write' && !box ? 'read' : 'write'); }}>
+          <Icon name="pen" />
         </button>
         <button title="Draw box" aria-label="Draw box" aria-pressed={box}
           onClick={() => { clearSelection(); setBox(!box); }}><Icon name="box" /></button>
@@ -162,11 +174,14 @@ function Reader({ source, documentId, initial }: ReaderProps) {
         </button>
       </div>
     </header>
+    <InkTools key={group + reload} source={source} mode={box ? 'read' : input} layer={ink} group={group}
+      notes={notes} setNotes={setNotes} page={page} zoom={zoom} setZoom={setZoom}/>
     {status === 'Conflict' && <p role="alert">A newer version was saved in another window. Copy your unsaved comments before reloading.</p>}
     {status === 'Not saved' && <button className="retry-mobile" onClick={flush}>Not saved · Retry</button>}
     <div className="layout">
       <div className="paper" ref={paper}>
         <PdfViewer key={attempt} source={source} documentId={documentId} page={page} mode={mode} zoom={zoom}
+          pageOverlay={ink.mount}
           onPageChange={setPage} onOutline={setSections} detectHeadings
           onViewChange={view => {
             const part = view.visible.find(p => p.page === view.page);
@@ -245,6 +260,13 @@ function Host() {
     }} />
     {file ? <Reader key={file.documentId} {...file} /> :
       <div className="startup">
+        <button onClick={async () => {
+          const response = await fetch(import.meta.env.BASE_URL + 'pen-practice.pdf');
+          if (!response.ok) return setFailed(true);
+          setFile({ source: new File([await response.blob()], 'pen-practice.pdf', {type:'application/pdf'}),
+            documentId: 'practice-v1' });
+        }}><Icon name="pen" /> Try handwriting</button>
+        {failed && <p role="alert">Could not open the practice sheet.</p>}
         <button onClick={() => document.getElementById('open-file')?.click()}><Icon name="file" /> Open a PDF</button>
         <small>Notes last until you close this file.</small>
       </div>}

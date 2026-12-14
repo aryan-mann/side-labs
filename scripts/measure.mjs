@@ -15,6 +15,7 @@ async function bundle(label, file, external = []) {
 console.log('KiB (1024 bytes)                                raw     gzip   brotli');
 await bundle('Annotate core (excluding PDF.js)', 'packages/annotate/dist/index.js', ['pdfjs-dist']);
 await bundle('Annotate React (excluding peers)', 'packages/annotate/dist/react.js', ['react', 'pdfjs-dist']);
+await bundle('Annotate ink (incl. perfect-freehand)', 'packages/annotate/dist/ink.js');
 sizes('Annotate stylesheet', await readFile(new URL('packages/annotate/dist/style.css', root)));
 await bundle('Package editor entry (standalone JS)', 'packages/block-editor/dist/index.js');
 await bundle('Package read-only entry (standalone JS)', 'packages/block-editor/dist/document.js');

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { isPdfAnchor, mountPdfViewer } from '@side-labs/annotate';
 import { PdfViewer } from '@side-labs/annotate/react';
+import { hitsInk, inkOutline, isPdfInk } from '@side-labs/annotate/ink';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { openStore } from '../apps/annotate-demo/store.mjs';
@@ -16,13 +17,30 @@ test('Annotate ships only the viewer, types, CSS and package metadata', () => {
     '--offline', '--cache', '.npm-cache',
   ], { cwd: new URL('../', import.meta.url), encoding: 'utf8' }));
   const files = new Set(archive.files.map(file => file.path));
-  for (const name of ['index.js', 'index.d.ts', 'react.js', 'react.d.ts', 'style.css', 'style.css.d.ts']) {
+  for (const name of ['index.js', 'index.d.ts', 'ink.js', 'ink.d.ts', 'react.js', 'react.d.ts', 'style.css', 'style.css.d.ts']) {
     assert.ok(files.has('dist/' + name), name);
   }
   for (const file of files) {
     assert.match(file, /^(?:README\.md|package\.json|dist\/(?:style\.css(?:\.d\.ts)?|[\w-]+\.(?:js|d\.ts)))$/);
   }
   assert.deepEqual(archive.bundled, []);
+});
+
+test('pressure affects pen thickness, markers stay flat, and crossed segments erase', () => {
+  const stroke = { format:'pdf', version:1, documentId:'file', page:2, kind:'ink', brush:'pen',
+    color:'#102040', size:3, points:[[0,20,.2,0],[100,20,.2,10]] };
+  assert.ok(isPdfInk(stroke));
+  for (const invalid of [{color:'red'}, {size:0}, {points:[[1,2,1.2,0]]}, {points:[]}]) {
+    assert.equal(isPdfInk({...stroke,...invalid}),false);
+  }
+  const width = (brush, p) => {
+    const ys = inkOutline({...stroke,brush,points:[[0,20,p,0],[100,20,p,10]]}).map(v=>v[1]);
+    return Math.max(...ys)-Math.min(...ys);
+  };
+  assert.ok(width('pen',.8)>width('pen',.2));
+  assert.equal(width('marker',.8),width('marker',.2));
+  assert.ok(hitsInk(stroke,[50,0,0,0],[50,100,0,0],2));
+  assert.equal(hitsInk(stroke,[50,25,0,0],[50,100,0,0],2),false);
 });
 
 test('SQLite host persists by version and rejects stale or mismatched writes', t => {

@@ -1,0 +1,49 @@
+main:has(.ink-tools) {
+  --gap: 12px;
+  --sla-viewport-height: calc(100dvh - var(--bar) - var(--gap) - 49px);
+}
+.ink-tools {
+  display: flex; align-items: center; justify-content: center; gap: 3px;
+  height: 49px; background: white; border-bottom: 1px solid var(--line);
+  color: #40454c; font-size: 13px; user-select: none;
+}
+.ink-tools button { min-width: 40px; min-height: 40px; }
+.ink-tools button[aria-pressed=true] { background: #eaf0fd; color: #2354be; }
+.ink-tools output {
+  color: var(--muted); font-size: 12px; width: 90px; margin-left: 12px;
+  font-variant-numeric: tabular-nums; text-align: center;
+}
+.ink-tools i { display: block; width: 17px; height: 17px; border-radius: 50%; }
+.layer-trigger span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 115px; }
+.ink-popup {
+  position: fixed; margin: 0 auto; inset: calc(var(--bar) + 52px) 0 auto; color: var(--ink);
+  padding: 10px; border-radius: 12px; width: min(265px, 95vw); border: 1px solid var(--line);
+  box-shadow: var(--shadow); max-height: calc(100dvh - var(--bar) - 66px);
+}
+.ink-popup h2 { font-size: 14px; padding: 6px; }
+.ink-popup small { display: block; padding: 6px; color: var(--muted); overflow-wrap: anywhere; }
+.ink-popup hr { border: none; border-top: 1px solid var(--line); }
+.ink-popup > button { display: flex; width: 100%; justify-content: flex-start; }
+.ink-row, .swatches, .ink-popup label { display: flex; gap: 6px; justify-content: space-between; align-items: center; }
+.ink-popup label, .swatches { padding: 6px; }
+.ink-row button:first-child { flex: 1; justify-content: flex-start; overflow-wrap: anywhere; }
+.ink-tools .unhide {
+  position: fixed; top: calc(var(--bar) + 56px); z-index: 4; border: 1px solid var(--line);
+  box-shadow: var(--shadow); background: white; color: #214ba5;
+}
+@media (max-width: 650px) {
+  .ink-tools output, .layer-trigger span { display: none; }
+  .ink-tools, .tools { gap: 0; }
+  .ink-tools .divider { margin-inline: 2px; }
+  header .tools .divider { display: none; }
+}
+@media (max-width: 430px) {
+  header .picker .down, .notes-link small { display: none; }
+  header .tools button, header .picker { min-width: 34px; padding-inline: 3px; }
+  .ink-tools .icon.down { display: none; }
+}
+@media (max-width: 360px) {
+  header .identity button { min-width: 21px; padding: 0; }
+  header nav .jump { gap: 2px; padding-inline: 1px; }
+  header nav .picker { min-width: 28px; }
+}

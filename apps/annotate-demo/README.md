@@ -13,13 +13,24 @@ Use Node 24. From the Side Labs root, run `npm ci` and `npm run dev:annotate`. O
 
 The local demo keeps notes in memory until you change files or reload.
 
+## Handwriting demo
+
+Choose **Try handwriting** to open the included [three-page practice sheet](public/pen-practice.pdf) in writing mode. On other PDFs the pen writes automatically and the mouse selects text. Select the pencil button for explicit pen and mouse drawing, or the text button to disable ink input.
+
+- Try light and firm strokes, short dots and fast loops. The tablet toolbar shows the input type and latest pressure. Drag one finger to scroll or pinch with two fingers to zoom.
+- Choose pen, marker or whole-stroke eraser. The color button also sets width. Undo and redo operate on the current page and active layer.
+- Open **Ink layers** to create a named layer, switch layers, toggle visibility, clear a page or download a PDF. Layer names persist with their strokes. Visibility and history are session controls.
+- The download copies the source plus visible ink in the active set. It writes PDF Ink annotations, pressure-sensitive appearances and an embedded JSON file with stroke samples and metadata. It adds PDF layer groups when the source has no existing layer configuration. Other viewers vary in their support. Importing the embedded data back into this demo is not implemented. Keep the original document and SQLite data for editing.
+
+To regenerate the fixture, run `python3 apps/annotate-demo/worksheet.py /path/to/font.ttf` with ReportLab and a Vietnamese-capable TrueType font. The worksheet is original demo material.
+
 ## Optional SQLite preview
 
 The [preview launcher](../../scripts/annotate-preview.mjs) uses an active user-owned Tailscale node with MagicDNS and HTTPS. It serves the built demo and one PDF to the node owner's account over Tailscale Serve. Choose an unused HTTPS port and keep the source PDF and database outside the checkout.
 
 ```sh
 npm run build
-node scripts/annotate-preview.mjs /path/to/input.pdf /path/to/notes.sqlite 8452
+node scripts/annotate-preview.mjs apps/annotate-demo/public/pen-practice.pdf /path/to/ink.sqlite 8453
 ```
 
 Use the URL printed by Tailscale and stop the foreground process with Ctrl+C. The preview keys the annotation set by a SHA-256 hash of the PDF. Reuse the same file bytes and database to restore notes. Wait for saving to finish before closing. A stale write returns a conflict, so use one editing window at a time.

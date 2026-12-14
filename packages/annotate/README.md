@@ -8,6 +8,7 @@ Browser PDF viewer with single-page and continuous modes, selectable text, highl
 | --- | --- |
 | `@side-labs/annotate` | DOM viewer, portable PDF anchors, events and validation |
 | `@side-labs/annotate/react` | Optional `PdfViewer` component and typed React props |
+| `@side-labs/annotate/ink` | Optional pressure-sensitive vector overlay and stroke geometry |
 | `@side-labs/annotate/style.css` | Page layout, selectable text layer and annotation overlays |
 
 From the Side Labs root, run `npm run pack:annotate` to build the private ESM archive in `release/`. It includes TypeScript declarations. The package has no dependency on a server, database, routing or chat provider.
@@ -15,7 +16,7 @@ From the Side Labs root, run `npm run pack:annotate` to build the private ESM ar
 In a Vite consumer, install the tarball and its PDF.js peer together. React 18.2 or 19 is needed only for the React entry point.
 
 ```sh
-npm install /path/to/side-labs-annotate-0.1.0.tgz pdfjs-dist@6.5.438
+npm install /path/to/side-labs-annotate-0.2.0.tgz pdfjs-dist@6.5.438
 ```
 
 Configure the matching worker once in the browser before mounting. Use the same PDF.js installation for this import and the package peer. Import the stylesheet once for correct positioning. For server rendering, put the following setup in the client entry point. Importing the library alone does not initialize PDF.js.
@@ -171,6 +172,40 @@ export function attach(element: HTMLElement, options: PdfViewerOptions) {
 ```
 
 Pass complete options to each update. Destroy on unmount. This lifecycle also fits a Svelte action. A future file adapter can reuse `Annotation<Anchor, Comment>` and define a different anchor union.
+
+## Handwriting
+
+Keep one `createInkLayer()` instance per viewer. Pass its stable `mount` function to the DOM or React viewer as `pageOverlay`. The viewer mounts the overlay after each page renders, including on zoom or rotation, then detaches it when the page leaves the render window. Use `update` to set the current controls and visible ink. Validate stored anchors with `isPdfInk` and verify layer permissions in the host.
+
+```ts
+import { mountPdfViewer } from '@side-labs/annotate';
+import { createInkLayer, type InkMark } from '@side-labs/annotate/ink';
+
+const ink = createInkLayer();
+let strokes: InkMark[] = [];
+function sync() {
+  ink.update({
+    strokes, layerId: 'practice', tool: 'pen', color: '#2552c3', size: 2.5,
+    onStroke(anchor, layerId) {
+      strokes = [...strokes, { id: crypto.randomUUID(), layerId, anchor }];
+      sync();
+    },
+    onErase(ids) {
+      strokes = strokes.filter(mark => !ids.includes(mark.id));
+      sync();
+    },
+  });
+}
+sync();
+const viewer = mountPdfViewer(document.getElementById('reader')!, {
+  source: '/example.pdf', documentId: 'example-v1', mode: 'continuous', pageOverlay: ink.mount,
+});
+```
+
+- The default input policy accepts pens, keeps mouse selection and pans with fingers. Use `input: 'pen-and-mouse'` for explicit writing mode. Tool `'off'` restores browser navigation with saved strokes still visible. Supply `zoom` and `onZoom` to control pinch scaling between 1× and 3×, or omit them for browser pinch.
+- Pen and marker strokes store tuples of PDF x, y, pressure and elapsed milliseconds. Size is in PDF user units. The renderer uses perfect-freehand with pressure simulation disabled. The eraser returns whole-stroke IDs on the active layer. `canWrite(page)` can block edits while a layer is hidden.
+- Store ink independently of text and box annotations. Filter the supplied strokes by document, page and layer for visibility. The host owns IDs, metadata, history, synchronization and export. The DOM-independent `inkOutline` and `hitsInk` functions accept an `InkStroke` without PDF-specific fields.
+- Broad contacts and touches during a stroke or shortly after lift are ignored. Palm rejection, latency, pressure and barrel-button behavior depend on the device and browser.
 
 ## Boundaries
 

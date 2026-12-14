@@ -1,8 +1,10 @@
 /** A host owns the id, comment body, and any additional fields. */
-export interface Annotation<Anchor, Comment = unknown> {
+export interface Annotation<Anchor, Comment = unknown, Metadata = unknown> {
   readonly id: string;
   readonly anchor: Anchor;
   readonly comment?: Comment;
+  readonly layerId?: string;
+  readonly metadata?: Metadata;
 }
 
 /** Unrotated PDF user space, including the page crop origin. */
@@ -58,6 +60,18 @@ export interface PdfSection {
 }
 
 export type PdfMode = 'single' | 'continuous';
+/** Mount one overlay per rendered page. Return cleanup for virtualization and zoom. */
+export interface PdfSurface {
+  element: HTMLElement;
+  scroller: HTMLElement;
+  documentId: string;
+  page: number;
+  width: number;
+  height: number;
+  /** PDF user space to displayed page coordinates, including crop and rotation. */
+  transform: readonly number[];
+}
+export type PdfPageOverlay = (surface: PdfSurface) => () => void;
 export type PdfPageState = { documentId: string; page: number } & (
   | { phase: 'rendering' }
   | { phase: 'ready' }
@@ -87,6 +101,7 @@ export interface PdfViewerOptions {
   page?: number;
   /** Defaults to a single page. Continuous mode owns a vertical scroll viewport. */
   mode?: PdfMode;
+  pageOverlay?: PdfPageOverlay;
   onPageChange?: (page: number, event: PdfPageEvent) => void;
   /** Opt-in local snapshot after scrolling or rendering settles. */
   onViewChange?: (view: PdfView) => void;

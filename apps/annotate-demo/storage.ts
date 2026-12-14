@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { PdfAnnotation } from '@side-labs/annotate';
+import type { InkMark } from '@side-labs/annotate/ink';
 
 export type Message = { kind: 'comment' | 'question' | 'mock'; text: string };
 export type Note = PdfAnnotation<string> & {
@@ -14,7 +15,9 @@ export type Note = PdfAnnotation<string> & {
 export function conversation(note: Note): Message[] {
   return note.messages ?? (note.comment ? [{ kind: note.question ? 'question' : 'comment', text: note.comment }] : []);
 }
-export type Snapshot = { documentId: string; revision: number; notes: Note[]; name: string };
+export type InkNote = InkMark & { set: string; comment: '' };
+export type RecordItem = Note | InkNote;
+export type Snapshot = { documentId: string; revision: number; notes: RecordItem[]; name: string };
 
 export async function load(): Promise<Snapshot> {
   const response = await fetch('/api/notes', { cache: 'no-store' });
@@ -24,7 +27,8 @@ export async function load(): Promise<Snapshot> {
 
 // Keep one request in flight. Later keystrokes supersede pending snapshots.
 export function useNotes(initial?: Snapshot) {
-  const [notes, setNotes] = useState<Note[]>(initial?.notes ?? []);
+  const [notes, setNotes] = useState<RecordItem[]>(initial?.notes ?? []);
+  const [reload, setReload] = useState(0);
   const [status, setStatus] = useState('Saved');
   const state = useRef({
     revision: initial?.revision ?? 0,
@@ -85,6 +89,7 @@ export function useNotes(initial?: Snapshot) {
           state.revision = latest.revision;
           state.saved = state.current = latest.notes;
           setNotes(latest.notes);
+          setReload(value => value + 1);
         }
       } catch { /* The next write still checks the server revision. */ }
     }
@@ -95,5 +100,5 @@ export function useNotes(initial?: Snapshot) {
       document.removeEventListener('visibilitychange', refresh);
     };
   }, [initial]);
-  return { notes, setNotes, status, flush };
+  return { notes, setNotes, status, flush, reload };
 }
