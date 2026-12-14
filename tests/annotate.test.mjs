@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { isPdfAnchor, mountPdfViewer } from '@side-labs/annotate';
 import { PdfViewer } from '@side-labs/annotate/react';
-import { hitsInk, inkOutline, isPdfInk } from '@side-labs/annotate/ink';
+import { hitsInk, inkOutline, isPdfInk, splitInk } from '@side-labs/annotate/ink';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { openStore } from '../apps/annotate-demo/store.mjs';
@@ -90,4 +90,24 @@ test('PDF anchor JSON round trips and rejects unusable geometry and mismatched p
     { ...box, page: 0 }, { ...box, page: 1.5 }, { ...box, rect: [0, 0, Infinity, 1] },
     { ...box, rect: [2, 1, 1, 2] }, { ...highlight, quote: ' ' }, { ...highlight, rects: [] },
     { ...highlight, rects: [box.rect, [0, 0, 0, 1]] }]) assert.equal(isPdfAnchor(value), false);
+});
+
+test('partial eraser clips sparse segments, preserves samples and only removes covered dots', () => {
+  const stroke = { brush: 'pen', size: 2, points: [[0,10,.2,0],[100,10,.8,100]] };
+  const p = (x,y) => [x,y,.5,0];
+  const parts = splitInk(stroke,p(50,-50),p(50,50),9);
+  assert.equal(parts.length,2);
+  assert.deepEqual(parts.map(s => s.points.map(([x,y,,t]) => [x,y,t])), [
+    [[0,10,0],[40,10,40]], [[60,10,60],[100,10,100]],
+  ]);
+  assert.ok(Math.abs(parts[0].points[1][2] - .44) < 1e-6);
+  assert.ok(Math.abs(parts[1].points[0][2] - .56) < 1e-6);
+  assert.deepEqual(splitInk(stroke,p(50,10),p(50,10),9),parts);
+  assert.equal(splitInk(stroke,p(40,20),p(80,20),9)[0],stroke);
+  assert.deepEqual(splitInk(stroke,p(-5,10),p(110,10),9),[]);
+  const dot = { ...stroke, points: [p(50,10)] };
+  assert.deepEqual(splitInk(dot,p(10,10),p(80,10),1),[]);
+  assert.equal(splitInk(dot,p(10,10),p(20,10),1)[0],dot);
+  const loop = { ...stroke, points: [p(0,0),p(100,0),p(100,50),p(0,50),p(0,0)] };
+  assert.equal(splitInk(loop,p(50,-5),p(50,55),4).length,3);
 });

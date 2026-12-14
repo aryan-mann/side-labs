@@ -52,13 +52,36 @@ test('pen pressure and dots survive SQLite reload, page zoom, hiding, erasing an
   await page.reload();
   await expect(strokes).toHaveCount(2);
   await expect(strokes.first()).toHaveAttribute('d',first);
-  await button(page,'Stroke eraser').click();
+  await button(page,'Partial eraser').click();
   await pen(client,'mousePressed',450,280);
   await pen(client,'mouseMoved',450,420);
+  await expect(strokes.first()).not.toHaveAttribute('d',first);
+  await page.keyboard.press('Escape');
   await pen(client,'mouseReleased',450,420,0);
-  await expect(strokes).toHaveCount(1);
+  await expect(strokes.first()).toHaveAttribute('d',first);
+  await pen(client,'mousePressed',450,280);
+  await pen(client,'mouseReleased',450,420,0);
+  await expect(strokes).toHaveCount(3);
   await button(page,'Undo stroke').click();
   await expect(strokes).toHaveCount(2);
+  await button(page,'Redo stroke').click();
+  await expect.poll(() => store.load().notes.length).toBe(3);
+  const pieces = store.load().notes.filter(n => n.anchor.points.length > 1);
+  expect(pieces).toHaveLength(2);
+  expect(pieces[0].metadata).toEqual(pieces[1].metadata);
+  expect(pieces[0].anchor.points.at(-1)[0]).toBeLessThan(pieces[1].anchor.points[0][0]);
+  await page.reload();
+  await expect(strokes).toHaveCount(3);
+  await button(page,'Partial eraser').click();
+  await button(page,'Eraser settings').click();
+  await button(page,'Erase whole strokes').click();
+  await page.keyboard.press('Escape');
+  await pen(client,'mousePressed',415,350);
+  await pen(client,'mouseMoved',485,350);
+  await pen(client,'mouseReleased',485,350,0);
+  await expect(strokes).toHaveCount(1);
+  await button(page,'Undo stroke').click();
+  await expect(strokes).toHaveCount(3);
   await button(page,'Redo stroke').click();
   await expect(strokes).toHaveCount(1);
   await button(page,'Ink layers').click();
@@ -68,6 +91,7 @@ test('pen pressure and dots survive SQLite reload, page zoom, hiding, erasing an
   await expect(strokes).toHaveCount(1);
   const atFit = await strokes.first().boundingBox();
   await page.getByLabel('Zoom').selectOption('1.5');
+  await expect(page.locator('.sla-viewer')).toHaveAttribute('aria-busy','false');
   await expect(sheet).toHaveCSS('width','1185px');
   await expect(strokes).toHaveCount(1);
   const zoomed = await strokes.first().boundingBox();
@@ -131,7 +155,7 @@ test('the eraser only changes the active layer and a clear can be undone', async
   expect(groups.lookup(0, PDFDict).get(PDFName.of('Name')).decodeText()).toBe('Corrections');
   await button(page,'Toggle Practice on all pages').click();
   await page.keyboard.press('Escape');
-  await button(page,'Stroke eraser').click();
+  await button(page,'Partial eraser').click();
   await pen(client,'mousePressed',490,380);
   await pen(client,'mouseReleased',520,380);
   await expect(strokes).toHaveCount(1);
@@ -143,4 +167,56 @@ test('the eraser only changes the active layer and a clear can be undone', async
   await page.keyboard.press('Escape');
   await button(page,'Undo stroke').click();
   await expect(strokes).toHaveCount(2);
+});
+
+test('the preview reaches the same curved tip as the saved stroke', async ({page}) => {
+  await open(page);
+  const client = await page.context().newCDPSession(page);
+  const live = page.locator('[data-page-number="1"] .sla-ink path:not([data-ink-id])');
+  await pen(client,'mousePressed',520,340);
+  for (let i=1; i<=32; i++) {
+    await pen(client,'mouseMoved',500+20*Math.cos(i*Math.PI/64),340+20*Math.sin(i*Math.PI/64));
+  }
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)));
+  const preview = await live.getAttribute('d');
+  expect(preview).toBeTruthy();
+  await pen(client,'mouseReleased',500,360,0);
+  await expect(page.locator('[data-ink-id]')).toHaveAttribute('d',preview);
+});
+
+test('zoom retains the painted page and two fingers pan with or without a pinch', async ({page}) => {
+  await open(page);
+  const client = await page.context().newCDPSession(page);
+  const viewer = page.locator('.sla-viewer');
+  const sheet = page.locator('[data-page-number="1"]');
+  await sheet.evaluate(el => {
+    window.flashes = [];
+    const viewer = el.closest('.sla-viewer');
+    new MutationObserver(() => {
+      const canvas = el.querySelector('canvas');
+      if (!el.isConnected || !canvas?.width || !canvas.height) window.flashes.push('empty');
+      if (getComputedStyle(el.parentElement,'::after').content !== 'none') window.flashes.push('placeholder');
+      if (document.querySelector('.load-overlay')?.getClientRects().length) window.flashes.push('badge');
+    }).observe(viewer.parentElement,{childList:true, attributes:true, subtree:true});
+  });
+  const gesture = async (from,to) => {
+    for (const [type,pts] of [['touchStart',from],['touchMove',to],['touchEnd',[]]]) {
+      await client.send('Input.dispatchTouchEvent',{type,touchPoints:pts.map(([x,y],id)=>({x,y,id}))});
+    }
+    await expect(viewer).toHaveAttribute('aria-busy','false');
+  };
+  const initial = await sheet.boundingBox();
+  await gesture([[450,400],[650,400]],[[280,330],[680,330]]);
+  await expect(page.getByLabel('Zoom')).toHaveValue('2');
+  const location = async () => {
+    const box = await sheet.boundingBox();
+    return [Math.round(box.x+(550-initial.x)*2),Math.round(box.y+(400-initial.y)*2)];
+  };
+  await expect.poll(location).toEqual([480,330]);
+  await gesture([[400,360],[600,360]],[[455,420],[655,420]]);
+  await expect.poll(location).toEqual([535,390]);
+  await expect(page.getByLabel('Zoom')).toHaveValue('2');
+  await page.getByLabel('Zoom').selectOption('1');
+  await expect(viewer).toHaveAttribute('aria-busy','false');
+  expect(await page.evaluate(()=>window.flashes)).toEqual([]);
 });

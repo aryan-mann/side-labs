@@ -143,7 +143,8 @@ header {
 .startup { display: flex; flex-direction: column; min-height: 90dvh; gap: 10px; align-items: center; justify-content: center; color: var(--muted); }
 .startup button, .failed button { background: white; border: 1px solid var(--line); padding: 8px 14px; color: var(--ink); }
 .paper .sla-slot[aria-busy=true] { position: relative; }
-.paper .sla-slot[aria-busy=true]::after, .paper .sla-viewer:empty::after {
+.paper:has(.sla-slot[data-refining], .sla-viewer[aria-busy=false]) .load-overlay:not(.failed) { display: none; }
+.paper .sla-slot[aria-busy=true]:not([data-refining])::after, .paper .sla-viewer:empty::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(#eaeaeb 0 0) 12% 9% / 39% 1em no-repeat,
     repeating-linear-gradient(#f3f3f4 0 .62em, transparent .62em 1.65em) center 50% / 84% 72% no-repeat, white;

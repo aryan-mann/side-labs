@@ -28,6 +28,8 @@ export function InkTools({ source, layer, mode, group, page, zoom, setZoom, note
   const [pen, setPen] = useState(pens[0]);
   const [marker, setMarker] = useState(markers[0]);
   const [width, setWidth] = useState(2.5);
+  const [partial, setPartial] = useState(true);
+  const [radius, setRadius] = useState(10);
   const [layerId, select] = useState('Practice');
   const [extra, setExtra] = useState<string[]>([]);
   const [hidden, setHidden] = useState<string[]>([]);
@@ -85,6 +87,13 @@ export function InkTools({ source, layer, mode, group, page, zoom, setZoom, note
         const remove = strokes.filter(s => ids.includes(s.id));
         if (remove.length) commit({add: [], remove}, key(remove[0].layerId, remove[0].anchor.page));
       },
+      eraserRadius: radius,
+      onPartialErase: partial ? changes => {
+        const cuts = new Map(changes.map(c => [c.id, c.fragments]));
+        const remove = strokes.filter(s => cuts.has(s.id));
+        const add = remove.flatMap(s => cuts.get(s.id)!.map(anchor => ({ ...s, id: crypto.randomUUID(), anchor })));
+        if (remove.length) commit({add, remove}, key(remove[0].layerId, remove[0].anchor.page));
+      } : undefined,
       onSample({type,pressure}) {
         if (readout.current) readout.current.value = type + ' · ' + Math.round(pressure*100) + '%';
       },
@@ -94,12 +103,17 @@ export function InkTools({ source, layer, mode, group, page, zoom, setZoom, note
   if (mode !== 'write') return null;
   return <div className="ink-tools" role="group" aria-label="Handwriting">
     {(['pen','marker','eraser'] as const).map((brush,i) => {
-      const label = ['Pen', 'Highlighter', 'Stroke eraser'][i];
+      const label = ['Pen', 'Highlighter', partial ? 'Partial eraser' : 'Stroke eraser'][i];
       return <button key={brush} title={label} aria-label={label} aria-pressed={tool === brush}
         onClick={() => setTool(brush)}><Icon name={brush === 'marker' ? 'highlight' : brush} /></button>;
     })}
-    <button className="ink-style" title="Color and width" aria-label="Color and width" popoverTarget="ink-style"
-      disabled={tool === 'eraser'}><i style={{background: color}}/><Icon name="down"/></button>
+    {tool === 'eraser' ?
+      <button title="Eraser settings" aria-label="Eraser settings" popoverTarget="ink-eraser">
+        <i style={{border:'1.5px solid currentColor', background: partial ? 'transparent' : 'currentColor'}}/><Icon name="down"/>
+      </button> :
+      <button className="ink-style" title="Color and width" aria-label="Color and width" popoverTarget="ink-style">
+        <i style={{background: color}}/><Icon name="down"/>
+      </button>}
     <span className="divider" />
     <button aria-label="Undo stroke" title="Undo on this page and layer" disabled={!journal.undo.length}
       onClick={() => move('undo')}><Icon name="undo"/></button>
@@ -111,6 +125,12 @@ export function InkTools({ source, layer, mode, group, page, zoom, setZoom, note
     </button>
     <output title="Input and pressure" ref={readout}>Pressure</output>
     {isHidden(layerId,page) && <button className="unhide" onClick={() => activate(layerId)}>Show hidden ink</button>}
+    <div id="ink-eraser" className="ink-popup" popover="auto">
+      <button aria-pressed={partial} onClick={() => setPartial(true)}>Erase part of a stroke</button>
+      <button aria-pressed={!partial} onClick={() => setPartial(false)}>Erase whole strokes</button>
+      <label>Size <input type="range" min="3" max="24" value={radius}
+        onChange={e => setRadius(Number(e.target.value))}/>{radius * 2}</label>
+    </div>
     <div id="ink-style" className="ink-popup" popover="auto">
       <div className="swatches">
         {(tool === 'marker' ? markers : pens).map(c =>

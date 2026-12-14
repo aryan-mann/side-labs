@@ -7,6 +7,8 @@ type LivePage = {
   state: PdfPageState;
   surface: HTMLElement;
   canvas: HTMLCanvasElement;
+  textWidth?: number;
+  targetWidth: number;
   view?: PageViewport;
   rendering?: RenderTask;
   layer?: TextLayer;
@@ -39,6 +41,7 @@ export function createPages(root: HTMLElement, pdf: PDFDocumentProxy, initial: P
 
   function reportPage(item: LivePage) {
     const { state } = item;
+    slot(state.page).toggleAttribute('data-refining', !!item.binding && state.phase === 'rendering');
     slot(state.page).setAttribute('aria-busy', String(state.phase === 'rendering'));
     if (current === state.page) reportCurrent();
     options.onPageStateChange?.(state);
@@ -48,6 +51,7 @@ export function createPages(root: HTMLElement, pdf: PDFDocumentProxy, initial: P
     const item = live.get(n);
     if (!item) return;
     live.delete(n);
+    slot(n).removeAttribute('data-refining');
     if (!disposed && item.state.phase === 'rendering') {
       options.onPageStateChange?.({ documentId: options.documentId, page: n, phase: 'cancelled' });
     }
@@ -105,17 +109,26 @@ export function createPages(root: HTMLElement, pdf: PDFDocumentProxy, initial: P
   }
 
   function render(n: number) {
-    if (live.has(n)) return;
-    const surface = doc.createElement('div');
+    const old = live.get(n);
+    const desiredWidth = width * (options.zoom ?? 1);
+    if (old && old.targetWidth === desiredWidth) return;
+    // Keep the last complete bitmap, selectable text and vectors on screen until
+    // the replacement bitmap is ready. A newer zoom invalidates the pending task.
+    if (old?.state.phase === 'rendering') {
+      old.rendering?.cancel();
+      options.onPageStateChange?.({ documentId: options.documentId, page: n, phase: 'cancelled' });
+    }
+    const surface = old?.surface ?? doc.createElement('div');
     const canvas = doc.createElement('canvas');
     const documentId = options.documentId;
-    const item: LivePage = { surface, canvas, state: { documentId, page: n, phase: 'rendering' } };
+    const item: LivePage = { ...old, surface, canvas: old?.canvas ?? canvas, rendering: undefined, targetWidth: desiredWidth,
+      state: { documentId, page: n, phase: 'rendering' } };
     live.set(n, item);
     const target = slot(n);
     reportPage(item);
     void Promise.all([pdf.getPage(n), import('pdfjs-dist')]).then(async ([proxy, engine]) => {
       if (live.get(n) !== item) return;
-      const scale = width * (options.zoom ?? 1) / proxy.getViewport({ scale: 1 }).width;
+      const scale = desiredWidth / proxy.getViewport({ scale: 1 }).width;
       const view = item.view = proxy.getViewport({ scale });
       ratios.set(n, view.height / view.width);
       // If an earlier page has a different aspect ratio, keep the visible page stationary.
@@ -128,24 +141,37 @@ export function createPages(root: HTMLElement, pdf: PDFDocumentProxy, initial: P
       surface.setAttribute('aria-label', 'Page ' + n + ' of ' + pdf.numPages);
       surface.style.width = view.width + 'px';
       surface.style.height = view.height + 'px';
-      const text = doc.createElement('div');
-      text.className = 'sla-text';
-      text.style.setProperty('--total-scale-factor', String(scale * view.userUnit));
+      const text = surface.querySelector<HTMLElement>('.sla-text') ?? doc.createElement('div');
+      if (old) {
+        text.style.scale = String(view.width / item.textWidth!);
+        item.binding!.update({ ...options, page: n });
+        attach(item, n);
+      } else {
+        item.textWidth = view.width;
+        text.className = 'sla-text';
+        text.style.setProperty('--total-scale-factor', String(scale * view.userUnit));
+        surface.append(canvas, text);
+        target.replaceChildren(surface);
+        item.layer = new engine.TextLayer({ container: text, viewport: view, textContentSource: proxy.streamTextContent() });
+      }
       canvas.ariaHidden = 'true';
       const ratio = Math.min(window.devicePixelRatio || 1, 8192 / Math.max(view.width, view.height),
         Math.sqrt(16_000_000 / (view.width * view.height)));
       canvas.width = Math.max(1, Math.floor(view.width * ratio));
       canvas.height = Math.max(1, Math.floor(view.height * ratio));
-      surface.append(canvas, text);
-      target.replaceChildren(surface);
-      item.layer = new engine.TextLayer({ container: text, viewport: view, textContentSource: proxy.streamTextContent() });
       item.rendering = proxy.render({ canvas, viewport: view,
         transform: [canvas.width / view.width, 0, 0, canvas.height / view.height, 0, 0] });
-      await Promise.all([item.rendering.promise, item.layer.render()]);
+      await Promise.all([item.rendering.promise, item.layer?.render()]);
       if (live.get(n) !== item) return;
       item.rendering = item.layer = undefined;
-      item.binding = bindPage(surface, text, view, { ...options, page: n });
-      attach(item, n);
+      if (old) {
+        old.canvas.replaceWith(canvas);
+        old.canvas.width = old.canvas.height = 0;
+        item.canvas = canvas;
+      } else {
+        item.binding = bindPage(surface, text, view, { ...options, page: n });
+        attach(item, n);
+      }
       item.state = { documentId, page: n, phase: 'ready' };
       reportPage(item);
       options.onPageReady?.(n);
@@ -154,7 +180,7 @@ export function createPages(root: HTMLElement, pdf: PDFDocumentProxy, initial: P
     }).catch(cause => {
       if (live.get(n) !== item) return;
       const error = cause instanceof Error ? cause : new Error(String(cause));
-      target.textContent = 'Unable to display page ' + n + '.';
+      if (!old) target.textContent = 'Unable to display page ' + n + '.';
       item.state = { documentId, page: n, phase: 'error', error };
       reportPage(item);
       options.onError?.(error);
@@ -194,32 +220,38 @@ export function createPages(root: HTMLElement, pdf: PDFDocumentProxy, initial: P
   }
 
   function layout(n: number, fraction = 0) {
-    for (const index of live.keys()) unload(index);
-    slots = [];
-    root.replaceChildren();
+    const zoom = options.zoom ?? 1;
+    const valid = Number.isFinite(zoom) && zoom > 0 && Number.isSafeInteger(n) && n > 0 && n <= pdf.numPages;
+    const keep = valid && root.clientWidth && slots.length && continuous === (options.mode === 'continuous')
+      && (continuous || current === n);
+    for (const [index, item] of live) if (!keep || !item.binding) unload(index);
+    if (!keep) {
+      slots = [];
+      root.replaceChildren();
+    }
     current = n;
     continuous = options.mode === 'continuous';
     root.dataset.mode = continuous ? 'continuous' : 'single';
     width = root.clientWidth;
-    const zoom = options.zoom ?? 1;
     if (!width) return;
-    if (!Number.isSafeInteger(n) || n < 1 || n > pdf.numPages || !Number.isFinite(zoom) || zoom <= 0) {
+    if (!valid) {
       root.setAttribute('aria-busy', 'false');
       const error = new RangeError('Invalid PDF page or zoom');
       options.onLoadingChange?.({ documentId: options.documentId, page: n, phase: 'error', error });
       options.onError?.(error);
       return;
     }
-    root.setAttribute('aria-busy', 'true');
     const fragment = doc.createDocumentFragment();
     const estimate = ratios.get(n) ?? ratios.get(1) ?? 1.414;
     for (let i = 0; i < (continuous ? pdf.numPages : 1); i++) {
-      const target = doc.createElement('div');
+      const target = slots[i] ?? doc.createElement('div');
       target.className = 'sla-slot';
       target.style.width = width * zoom + 'px';
       target.style.height = width * zoom * (ratios.get(continuous ? i + 1 : n) ?? estimate) + 'px';
-      fragment.append(target);
-      slots.push(target);
+      if (!slots[i]) {
+        fragment.append(target);
+        slots.push(target);
+      }
     }
     root.append(fragment);
     root.scrollTop = slot(n).offsetTop + fraction * slot(n).offsetHeight;

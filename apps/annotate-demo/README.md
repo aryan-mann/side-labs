@@ -17,8 +17,8 @@ The local demo keeps notes in memory until you change files or reload.
 
 Choose **Try handwriting** to open the included [three-page practice sheet](public/pen-practice.pdf) in writing mode. On other PDFs the pen writes automatically and the mouse selects text. Select the pencil button for explicit pen and mouse drawing, or the text button to disable ink input.
 
-- Try light and firm strokes, short dots and fast loops. The tablet toolbar shows the input type and latest pressure. Drag one finger to scroll or pinch with two fingers to zoom.
-- Choose pen, marker or whole-stroke eraser. The color button also sets width. Undo and redo operate on the current page and active layer.
+- Try light and firm strokes, short dots and fast loops. The tablet toolbar shows the input type and latest pressure. Drag one or two fingers to pan. Pinch to zoom around the moving midpoint.
+- Choose pen, marker or eraser. The color button also sets width. The eraser cuts through ink by default. Tap the circle beside it to adjust size or choose **Erase whole strokes**. Undo and redo operate on the current page and active layer.
 - Open **Ink layers** to create a named layer, switch layers, toggle visibility, clear a page or download a PDF. Layer names persist with their strokes. Visibility and history are session controls.
 - The download copies the source plus visible ink in the active set. It writes PDF Ink annotations, pressure-sensitive appearances and an embedded JSON file with stroke samples and metadata. It adds PDF layer groups when the source has no existing layer configuration. Other viewers vary in their support. Importing the embedded data back into this demo is not implemented. Keep the original document and SQLite data for editing.
 
