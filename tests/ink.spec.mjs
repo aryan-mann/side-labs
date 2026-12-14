@@ -220,3 +220,43 @@ test('zoom retains the painted page and two fingers pan with or without a pinch'
   await expect(viewer).toHaveAttribute('aria-busy','false');
   expect(await page.evaluate(()=>window.flashes)).toEqual([]);
 });
+
+test('lifting a pinch at a page break keeps both painted pages in place through the redraw', async ({page}) => {
+  await open(page);
+  const client = await page.context().newCDPSession(page);
+  const viewer = page.locator('.sla-viewer');
+  await expect(viewer.locator('.sla-slot').nth(1)).toHaveAttribute('aria-busy','false');
+  await viewer.evaluate(el => { el.scrollTop = el.firstElementChild.offsetHeight - 135; });
+  const touch = (type, radius) => client.send('Input.dispatchTouchEvent', {
+    type, touchPoints: radius ? [-1,1].map((sign,id) => ({id, x:537+sign*radius, y:350})) : [],
+  });
+  for (const [from,to] of [[103,288],[288,112],[112,252],[252,103]]) {
+    await touch('touchStart',from);
+    await touch('touchMove',to);
+    await viewer.evaluate(root => {
+      const slots = [...root.children].slice(0,2);
+      const geometry = () => slots.flatMap(slot => {
+        const canvas = slot.querySelector('canvas');
+        if (!canvas?.width || !canvas.height) throw new Error('missing PDF bitmap');
+        const rect = canvas.getBoundingClientRect();
+        return [rect.left,rect.top,rect.width,rect.height];
+      });
+      const preview = geometry();
+      const shifts = [];
+      function check() {
+        const max = Math.max(...geometry().map((v,i)=>Math.abs(v-preview[i])));
+        if (max > 1) shifts.push(max);
+      }
+      // Sample the release itself and every frame, including while PDF.js is busy.
+      root.addEventListener('pointerup',check,{once:true});
+      let frame;
+      function sample() { check(); frame = requestAnimationFrame(sample); }
+      sample();
+      window.finishTrace = () => { cancelAnimationFrame(frame); check(); return shifts; };
+    });
+    await touch('touchEnd');
+    await expect(viewer).toHaveAttribute('aria-busy','false');
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    expect(await page.evaluate(() => window.finishTrace())).toEqual([]);
+  }
+});

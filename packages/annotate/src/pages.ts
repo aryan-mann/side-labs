@@ -2,6 +2,7 @@ import type { PageViewport, PDFDocumentProxy, RenderTask, TextLayer } from 'pdfj
 import type { PdfPageState, PdfViewerOptions, PdfView } from './model.js';
 import { bindPage } from './interaction.js';
 import { toPdfRect } from './geometry.js';
+import { pendingZoom } from './zoom.js';
 
 type LivePage = {
   state: PdfPageState;
@@ -139,11 +140,8 @@ export function createPages(root: HTMLElement, pdf: PDFDocumentProxy, initial: P
       surface.dataset.pageNumber = String(n);
       surface.setAttribute('role', 'group');
       surface.setAttribute('aria-label', 'Page ' + n + ' of ' + pdf.numPages);
-      surface.style.width = view.width + 'px';
-      surface.style.height = view.height + 'px';
       const text = surface.querySelector<HTMLElement>('.sla-text') ?? doc.createElement('div');
       if (old) {
-        text.style.scale = String(view.width / item.textWidth!);
         item.binding!.update({ ...options, page: n });
         attach(item, n);
       } else {
@@ -254,7 +252,15 @@ export function createPages(root: HTMLElement, pdf: PDFDocumentProxy, initial: P
       }
     }
     root.append(fragment);
-    root.scrollTop = slot(n).offsetTop + fraction * slot(n).offsetHeight;
+    // The surface and its bitmap fill the resized slot immediately. Scale the
+    // existing text at the same time, before waiting for PDF.js or a new frame.
+    for (const item of live.values()) {
+      const text = item.surface.querySelector<HTMLElement>('.sla-text');
+      if (text && item.textWidth) text.style.scale = String(width * zoom / item.textWidth);
+    }
+    if (!pendingZoom.get(root)?.(zoom)) {
+      root.scrollTop = slot(n).offsetTop + fraction * slot(n).offsetHeight;
+    }
     if (continuous) refresh();
     else render(n);
     notifyView();
@@ -262,7 +268,7 @@ export function createPages(root: HTMLElement, pdf: PDFDocumentProxy, initial: P
 
   function fraction() {
     const target = slot(current);
-    return target?.offsetHeight ? Math.max(0, (root.scrollTop - target.offsetTop) / target.offsetHeight) : 0;
+    return target?.offsetHeight ? (root.scrollTop - target.offsetTop) / target.offsetHeight : 0;
   }
 
   const resize = new ResizeObserver(() => {

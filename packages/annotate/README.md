@@ -16,7 +16,7 @@ From the Side Labs root, run `npm run pack:annotate` to build the private ESM ar
 In a Vite consumer, install the tarball and its PDF.js peer together. React 18.2 or 19 is needed only for the React entry point.
 
 ```sh
-npm install /path/to/side-labs-annotate-0.3.0.tgz pdfjs-dist@6.5.438
+npm install /path/to/side-labs-annotate-0.3.1.tgz pdfjs-dist@6.5.438
 ```
 
 Configure the matching worker once in the browser before mounting. Use the same PDF.js installation for this import and the package peer. Import the stylesheet once for correct positioning. For server rendering, put the following setup in the client entry point. Importing the library alone does not initialize PDF.js.

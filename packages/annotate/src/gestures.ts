@@ -1,4 +1,8 @@
+import { pendingZoom } from './zoom.js';
 import type { InkOptions } from './ink.js';
+
+// Use the same subpixel scale for the preview and committed layout.
+const pinchZoom = (zoom: number) => Math.max(1, Math.min(3, Math.round(zoom * 10000) / 10000));
 
 // One gesture owner for the entire viewport, including the gaps between pages.
 export function navigation(root: HTMLElement, get: () => InkOptions | undefined) {
@@ -9,7 +13,7 @@ export function navigation(root: HTMLElement, get: () => InkOptions | undefined)
   let writing = false, quietUntil = 0, enabled = false;
   let pinch: { distance: number; zoom: number; ratio: number; x: number; y: number;
     left: number; top: number; dx: number; dy: number; page: number; slots: HTMLElement[];
-    bounds: DOMRect; width: number; height: number; contentY: number; viewportWidth: number; viewportHeight: number } | undefined;
+    bounds: DOMRect; width: number; height: number; gap: number; contentY: number; viewportWidth: number; viewportHeight: number } | undefined;
   let vx = 0, vy = 0, momentum = 0;
 
   function coast() {
@@ -26,25 +30,32 @@ export function navigation(root: HTMLElement, get: () => InkOptions | undefined)
     const gesture = pinch;
     if (!gesture) return;
     pinch = undefined;
-    for (const slot of gesture.slots) {
-      slot.style.transform = slot.style.transformOrigin = '';
-    }
-    const zoom = Math.round(gesture.zoom * gesture.ratio * 100) / 100;
-    if (!commit) return;
-    const position = () => {
-      const slot = root.children[gesture.page] as HTMLElement | undefined;
-      if (slot) root.scrollTo(slot.offsetLeft + gesture.left * slot.offsetWidth - gesture.x - gesture.dx,
-        slot.offsetTop + gesture.top * slot.offsetHeight - gesture.y - gesture.dy);
+    const zoom = gesture.ratio === 1 ? gesture.zoom : pinchZoom(gesture.zoom * gesture.ratio);
+    let timeout = 0;
+    const settle = (applied?: number) => {
+      clearTimeout(timeout);
+      pendingZoom.delete(root);
+      for (const slot of gesture.slots) slot.style.transform = slot.style.transformOrigin = '';
+      const anchor = gesture.slots[gesture.page];
+      if (applied !== zoom || anchor.parentElement !== root) return false;
+      const rect = anchor.getBoundingClientRect();
+      const bounds = root.getBoundingClientRect();
+      root.scrollTo(root.scrollLeft + rect.left - bounds.left + gesture.left * rect.width - gesture.x - gesture.dx,
+        root.scrollTop + rect.top - bounds.top + gesture.top * rect.height - gesture.y - gesture.dy);
+      return true;
     };
-    if (zoom === gesture.zoom) return position();
-    // The host commits controlled zoom on its own schedule. Anchor the same
-    // page point under the final midpoint as soon as layout changes, before paint.
-    const resize = new ResizeObserver(() => { resize.disconnect(); position(); });
-    resize.observe(gesture.slots[gesture.page]);
+    if (!commit || zoom === gesture.zoom) {
+      settle(commit ? zoom : undefined);
+      return;
+    }
+    pendingZoom.set(root, settle);
+    // A controlled host may decline a zoom request.
+    timeout = window.setTimeout(settle, 500);
     get()?.onZoom?.(zoom);
   }
   function cancel() {
     stop();
+    pendingZoom.get(root)?.();
     endPinch(false);
     fingers.clear();
   }
@@ -53,6 +64,7 @@ export function navigation(root: HTMLElement, get: () => InkOptions | undefined)
     e.preventDefault();
     if (writing || performance.now() < quietUntil || Math.max(e.width, e.height) > 48 || fingers.size >= 2) return;
     stop();
+    pendingZoom.get(root)?.();
     fingers.set(e.pointerId, e);
     root.setPointerCapture(e.pointerId);
     if (fingers.size !== 2) return;
@@ -60,18 +72,23 @@ export function navigation(root: HTMLElement, get: () => InkOptions | undefined)
     const bounds = root.getBoundingClientRect();
     const x = (a.clientX+b.clientX)/2 - bounds.left, y = (a.clientY+b.clientY)/2 - bounds.top;
     const slots = Array.from(root.children) as HTMLElement[];
-    const page = slots.findIndex(s => s.offsetTop+s.offsetHeight >= root.scrollTop+y);
+    const rects = slots.map(slot => slot.getBoundingClientRect());
+    const page = rects.findIndex(rect => rect.bottom >= bounds.top + y);
     if (page < 0) return;
-    const contentX = root.scrollLeft + x, contentY = root.scrollTop + y;
-    const last = slots.at(-1)!;
-    pinch = { x, y, page, zoom: get()?.zoom ?? 1, ratio: 1, slots, dx: 0, dy: 0, bounds, contentY,
-      width: slots[page].offsetWidth, height: last.offsetTop + last.offsetHeight,
+    const anchor = rects[page];
+    const gap = rects.length > 1 ? rects[1].top - rects[0].bottom : 0;
+    const contentY = root.scrollTop + y;
+    pinch = { x, y, page, zoom: get()?.zoom ?? 1, ratio: 1, slots, dx: 0, dy: 0, bounds, contentY, gap,
+      width: anchor.width, height: rects.at(-1)!.bottom - rects[0].top,
       viewportWidth: root.clientWidth, viewportHeight: root.clientHeight,
-      left: (contentX-slots[page].offsetLeft)/slots[page].offsetWidth,
-      top: (contentY-slots[page].offsetTop)/slots[page].offsetHeight,
+      left: (bounds.left+x-anchor.left)/anchor.width, top: (bounds.top+y-anchor.top)/anchor.height,
       distance: Math.max(1, Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)) };
-    const origins = slots.map(slot => (contentX-slot.offsetLeft)+'px '+(contentY-slot.offsetTop)+'px');
-    slots.forEach((slot,i) => { slot.style.transformOrigin = origins[i]; });
+    // Page gutters stay fixed in layout. Exclude them from the preview scale too.
+    slots.forEach((slot,i) => {
+      const ox = bounds.left + x - rects[i].left;
+      const oy = bounds.top + y - rects[i].top + (i-page)*gap;
+      slot.style.transformOrigin = ox + 'px ' + oy + 'px';
+    });
   }, listener);
   root.addEventListener('pointermove', e => {
     const previous = fingers.get(e.pointerId);
@@ -82,15 +99,17 @@ export function navigation(root: HTMLElement, get: () => InkOptions | undefined)
       const distance = Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
       // Allow a little finger drift during a two-finger drag.
       const scale = Math.abs(distance-pinch.distance) < 3 ? 1 : distance / pinch.distance;
-      pinch.ratio = get()?.onZoom ? Math.max(1, Math.min(3, scale * pinch.zoom)) / pinch.zoom : 1;
+      pinch.ratio = get()?.onZoom && scale !== 1 ? pinchZoom(scale * pinch.zoom) / pinch.zoom : 1;
       const { bounds, ratio } = pinch;
       const dx = (a.clientX+b.clientX)/2 - bounds.left - pinch.x;
       const dy = (a.clientY+b.clientY)/2 - bounds.top - pinch.y;
       // Clamp to the scaled document so a pan at fit width cannot pull it sideways.
       const left = pinch.left * pinch.width * ratio - pinch.x;
-      const top = pinch.contentY * ratio - pinch.y;
+      const fixed = pinch.gap * (1-ratio);
+      const top = pinch.contentY * ratio + fixed * pinch.page - pinch.y;
+      const height = pinch.height * ratio + fixed * (pinch.slots.length-1);
       pinch.dx = left - Math.max(0, Math.min(pinch.width * ratio - pinch.viewportWidth, left - dx));
-      pinch.dy = top - Math.max(0, Math.min(pinch.height * ratio - pinch.viewportHeight, top - dy));
+      pinch.dy = top - Math.max(0, Math.min(height - pinch.viewportHeight, top - dy));
       for (const slot of pinch.slots) {
         slot.style.transform = 'translate(' + pinch.dx + 'px,' + pinch.dy + 'px) scale(' + pinch.ratio + ')';
       }
