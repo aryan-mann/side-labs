@@ -13,8 +13,6 @@ Browser PDF viewer with single-page and continuous modes, selectable text, highl
 
 Download the ESM archive from the [Annotate 0.0.1 release](https://github.com/aryan-mann/side-labs/releases/tag/annotate-v0.0.1), or build the current checkout with `pnpm install --frozen-lockfile` and `pnpm run pack:annotate` at the Side Labs root. The archive in `release/` includes TypeScript declarations. The package has no dependency on a server, database, routing or chat provider.
 
-The [0.2.0 archive](https://github.com/aryan-mann/side-labs/releases/tag/annotate-v0.2.0) ships the same viewer. Existing installations can keep using it.
-
 In a Vite consumer, install the tarball and its PDF.js peer together. React 18.2 or 19 is needed only for the React entry point.
 
 ```sh
@@ -177,7 +175,7 @@ Pass complete options to each update. Destroy on unmount. This lifecycle also fi
 
 ## Handwriting
 
-Highlight and box anchors from 0.1.0 remain valid. Handwriting is opt-in. Store ink as a separate kind and validate it with `isPdfInk`. Use the matching release stylesheet so a zoomed page fills its slot during redraw.
+Handwriting is opt-in and works alongside existing highlights and boxes. Store ink as a separate kind and validate it with `isPdfInk`. Use the matching release stylesheet so a zoomed page fills its slot during redraw.
 
 Keep one `createInkLayer()` instance per viewer. Pass its stable `mount` function to the DOM or React viewer as `pageOverlay`. The viewer mounts the overlay after the first render and updates it when the page changes size. Zoom keeps the last painted page visible while PDF.js renders at the new resolution. The overlay detaches when the page leaves the render window. Use `update` to set the current controls and visible ink. Validate stored anchors with `isPdfInk` and verify layer permissions in the host.
 
