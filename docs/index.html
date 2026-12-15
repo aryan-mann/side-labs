@@ -3,110 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Side Labs builds TypeScript libraries for editing documents, annotating PDFs and running durable agents.">
-  <title>Side Labs · Package index</title>
-  <style>
-    :root {
-      --ink: #171a21;
-      --blue: #2d42df;
-      --paper: #fafaf7;
-      --muted: #5d616b;
-      --line: #d8dadb;
-      --mono: ui-monospace, 'SFMono-Regular', Consolas, monospace;
-      font: 16px/1.5 'Helvetica Neue', Helvetica, Arial, sans-serif;
-      background: var(--paper);
-      color: var(--ink);
-    }
-    * { box-sizing: border-box }
-    ::selection { background: #d9dffd }
-    body { max-width: 1190px; margin: 0 auto; padding: 0 clamp(22px, 6vw, 72px) 44px }
-    a { color: inherit; text-decoration: none }
-    button { background: none; border: 0; padding: 0; color: inherit; cursor: pointer; font: inherit }
-    a:hover, button:hover, summary:hover { color: var(--blue) }
-    :focus-visible { outline: 2px solid var(--blue); outline-offset: 4px }
-    header, nav, .label, .library, .action, .hero, footer { display: flex; align-items: center }
-    header, .hero, footer { justify-content: space-between }
-    header { height: 84px; border-bottom: 1px solid var(--line) }
-    nav { gap: clamp(15px, 3vw, 32px); font-size: 14px; font-weight: 500 }
-    .label, .head { font: 11px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .09em }
-    .label { gap: 14px }
-    .hero { padding: 36px 0 48px; gap: 12px }
-    h1 { font: 500 clamp(80px, 10.5vw, 138px)/.99 'Times New Roman', Times, serif; letter-spacing: -.059em; word-spacing: .03em; margin: 0 0 21px -.035em }
-    p { margin: 0 }
-    .intro { font-size: clamp(19px, 2.1vw, 25px); letter-spacing: -.03em; line-height: 1.34; max-width: 19em; text-wrap: balance }
-    .art { width: 43%; flex-shrink: 0; color: var(--blue) }
-    .row { display: grid; grid-template-columns: 26% 1fr max(234px, 26%); column-gap: 26px; align-items: center }
-    .head { padding-bottom: 12px; color: var(--muted); border-bottom: 1.5px solid var(--ink) }
-    article { min-height: 107px; padding: 22px 0; border-bottom: 1px solid var(--line) }
-    h2 { font-size: clamp(20px, 2vw, 24px); letter-spacing: -.04em; margin: 0; font-weight: 500 }
-    .library { gap: 14px; width: fit-content }
-    .library > svg { width: 30px; height: 30px; color: var(--blue); stroke-width: 1.6; fill: none; stroke: currentColor; flex-shrink: 0 }
-    .library span { font: 16px/1 Arial, sans-serif; color: var(--muted); margin-left: -7px }
-    .library:hover span { color: inherit; transform: translate(1px, -1px) }
-    article p { max-width: 42ch; color: #484c54; letter-spacing: -.01em; line-height: 1.45 }
-    .action { gap: 10px; min-height: 44px; text-align: left; justify-content: space-between; width: 100% }
-    code { font: 13px/1.6 var(--mono); user-select: text; -webkit-user-select: text }
-    .action svg { width: 17px; height: 17px; color: var(--muted); flex-shrink: 0 }
-    .action:hover svg { color: inherit }
-    .action[data-copied] { color: var(--blue) }
-    footer { align-items: baseline; gap: 16px; padding-top: 26px; font-size: 14px; color: var(--muted) }
-    footer p { font: 12px/1.6 var(--mono) }
-    summary { cursor: pointer; color: var(--ink); width: fit-content; list-style: none; font-weight: 500 }
-    summary::-webkit-details-marker { display: none }
-    summary::before { content: '+'; color: var(--blue); display: inline-block; width: 20px; font: 17px var(--mono) }
-    details[open] summary::before { content: '−' }
-    details .action { margin-top: 8px; width: fit-content; max-width: 100%; overflow-wrap: anywhere }
-    .symbols { position: absolute; width: 0; height: 0 }
-    @media (max-width: 940px) {
-      .row { grid-template-columns: 1fr 1.45fr 234px; column-gap: 14px }
-      .library { gap: 9px }
-      .library > svg { width: 25px; height: 25px }
-      .library span { margin-left: -4px }
-      article p { font-size: 15px }
-    }
-    @media (max-width: 780px) {
-      header { height: 67px }
-      .hero { padding: 40px 0 }
-      h1 { font-size: clamp(58px, 11.5vw, 84px); margin-bottom: 14px }
-      .intro { font-size: 18px }
-      .row { grid-template-columns: 1fr auto; gap: 6px 12px }
-      .row.head { display: none }
-      section { border-top: 1.5px solid }
-      article { padding: 20px 0 }
-      article p { grid-row: 2; grid-column: 1 / -1; max-width: 52ch }
-      h2 { font-size: 22px }
-      code { font-size: 12px }
-    }
-    @media (max-width: 540px) {
-      .hero { display: block; padding: 33px 0 19px; position: relative }
-      .label { gap: 8px; font-size: 10px }
-      nav { font-size: 13px }
-      .art { display: block; width: min(75%, 270px); margin: 14px auto 0 }
-      h1 { font-size: clamp(63px, 18vw, 84px) }
-      article.row { display: block }
-      article p { margin: 8px 0 0 34px }
-      .action { width: calc(100% - 34px); margin: 4px 0 0 34px; color: var(--blue) }
-      article { padding: 20px 0 10px }
-      footer { flex-direction: column; padding-top: 20px }
-      details { max-width: 100% }
-      details .action { margin-left: 0 }
-    }
-    @media (max-width: 359px) { .label span { display: none } }
-  </style>
+  <title>Side Labs — TypeScript playgrounds</title>
+  <meta name="description" content="Edit a document, write on a PDF or run a mock agent. Try three TypeScript libraries in your browser.">
+  <meta property="og:title" content="Side Labs">
+  <meta property="og:description" content="TypeScript libraries for writing, reading and running agents. Try all three in the browser.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://aryan-mann.github.io/side-labs/">
+  <meta property="og:image" content="https://aryan-mann.github.io/side-labs/images/social-preview.png">
+  <meta property="og:image:alt" content="Side Labs — Block Editor, Annotate and Meta Harness">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="./images/icon.svg">
+  <link rel="stylesheet" href="./site.css">
+  <script type="module" src="./site.js"></script>
 </head>
 <body>
-  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-    <symbol id="copy" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
-      <rect x="7" y="7" width="10.5" height="10.5" rx="2"/><path d="M4.5 13H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v.5"/>
-    </symbol>
-  </svg>
   <header>
-    <div class="label">
-      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true" fill="var(--blue)">
-        <path d="m0 9 15-7 15 7-15 7zm0 6 4-2 11 5 11-5 4 2-15 7zm0 6 4-2 11 5 11-5 4 2-15 7z"/>
-      </svg>
-      <span>Package index</span>
-    </div>
+    <span class="label"><img src="./images/icon.svg" alt="" width="29" height="29">Playground</span>
     <nav aria-label="Repository">
       <a href="https://github.com/aryan-mann/side-labs/releases">Releases ↗</a>
       <a href="https://github.com/aryan-mann/side-labs">GitHub ↗</a>
@@ -116,106 +30,50 @@
     <div class="hero">
       <div>
         <h1>Side Labs</h1>
-        <p class="intro">TypeScript libraries for writing, reading and running agents.</p>
+        <p>TypeScript libraries for writing, reading and running agents.</p>
       </div>
-      <svg class="art" viewBox="0 0 450 284" aria-hidden="true">
-        <defs>
-          <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse">
-            <circle cx="6" cy="6" r=".85" fill="#ccd1e0"/>
-          </pattern>
-          <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
-            <path d="M0 0V4" stroke="currentColor" stroke-width="1.4"/>
-          </pattern>
-          <path id="plane" d="M225 21 413 92 225 163 37 92Z"/>
-          <path id="wave" d="M0 0Q32 -22 66 0T132 0T198 0T264 0" fill="none" stroke="white" stroke-width="1.45"/>
-          <g id="lines">
-            <use href="#wave"/><use href="#wave" y="6"/><use href="#wave" y="12"/><use href="#wave" y="18"/>
-          </g>
-          <clipPath id="face"><use href="#plane"/></clipPath>
-        </defs>
-        <path fill="url(#dots)" d="M0 0H450V284H0z"/>
-        <g fill="none" stroke="currentColor">
-          <path opacity=".6" stroke-dasharray="2 4" d="M37 68V212M413 68V212M225 4V280"/>
-          <path d="M0 92H12M6 86V98M438 92H450M444 86V98M0 192H12M6 186V198M438 192H450M444 186V198"/>
-        </g>
-        <use href="#plane" y="104" fill="#131d71"/>
-        <use href="#plane" y="100" fill="#a3afff" stroke="currentColor" stroke-width="1.4"/>
-        <use href="#plane" y="100" fill="url(#hatch)"/>
-        <use href="#plane" y="54" fill="currentColor"/>
-        <use href="#plane" y="50" fill="#edf0ff" stroke="currentColor" stroke-width="1.4"/>
-        <path d="M90 148 225 199 360 148M115 145 225 186 335 145M155 145 225 172 295 145" stroke="#7b89fb" fill="none"/>
-        <use href="#plane" y="4" fill="#131d71"/>
-        <use href="#plane" fill="currentColor"/>
-        <g clip-path="url(#face)" opacity=".91">
-          <g transform="matrix(1 .377 -.94 .355 202 13)">
-            <use href="#lines"/><use href="#lines" y="24"/><use href="#lines" y="48"/>
-            <use href="#lines" y="72"/><use href="#lines" y="96"/><use href="#lines" y="120"/>
-            <use href="#lines" y="144"/><use href="#lines" y="168"/><use href="#lines" y="192"/>
-          </g>
-        </g>
-        <use href="#plane" fill="none" stroke="currentColor" stroke-width="1.5"/>
-      </svg>
+      <img src="./images/layers.svg" alt="" width="450" height="284">
     </div>
-    <section aria-label="Libraries">
-      <div class="row head" aria-hidden="true"><span>Library</span><span>What it does</span><span>Run locally</span></div>
-      <article class="row">
-        <h2><a class="library" href="https://github.com/aryan-mann/side-labs/tree/main/packages/block-editor">
+    <section aria-label="Live demos">
+      <nav class="libraries" aria-label="Choose a demo">
+        <a href="#block-editor" aria-current="page">
           <svg viewBox="0 0 28 28" aria-hidden="true"><rect x="3" y="4" width="22" height="8" rx="1.5"/><rect x="3" y="16" width="8" height="8" rx="1.5"/><path d="M15 17H25M15 23H22"/></svg>
-          Block Editor <span>↗</span>
-        </a></h2>
-        <p>Write structured documents, save JSON and render it without loading the editor.</p>
-        <button class="action"><code>pnpm run dev</code></button>
-      </article>
-      <article class="row">
-        <h2><a class="library" href="https://github.com/aryan-mann/side-labs/tree/main/packages/annotate">
-          <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M15 3H4V25H23V15M8 9H13M8 14H11M11 20 12 16 23 5 26 8 15 19Z" stroke-linejoin="round"/></svg>
-          Annotate <span>↗</span>
-        </a></h2>
-        <p>Read PDFs, highlight text and draw in the margins with a pen or a fingertip.</p>
-        <button class="action"><code>pnpm run dev:annotate</code></button>
-      </article>
-      <article class="row">
-        <h2><a class="library" href="https://github.com/aryan-mann/side-labs/tree/main/packages/meta-harness">
+          Block Editor
+        </a>
+        <a href="#annotate">
+          <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M15 3H4V25H23V15M8 9H13M8 14H11M11 20 12 16 23 5 26 8 15 19Z"/></svg>
+          Annotate
+        </a>
+        <a href="#meta-harness">
           <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="5" cy="14" r="3"/><circle cx="22" cy="6" r="3"/><circle cx="22" cy="22" r="3"/><path d="M8 14C16 14 11 6 19 6M8 14C16 14 11 22 19 22"/></svg>
-          Meta Harness <span>↗</span>
-        </a></h2>
-        <p>Run agents that can pause for approval, queue work and resume a conversation.</p>
-        <button class="action"><code>pnpm run demo:meta-harness</code></button>
-      </article>
+          Meta Harness
+        </a>
+      </nav>
+      <div class="info">
+        <p id="tip" aria-live="polite">Select text to format it, drag a block or type / on a new line.</p>
+        <div class="links">
+          <a id="guide" href="https://github.com/aryan-mann/side-labs/tree/main/packages/block-editor">Guide ↗</a>
+          <a id="full" href="./block-editor/" target="_blank" rel="noopener">Full demo ↗</a>
+        </div>
+      </div>
+      <div class="stage">
+        <noscript>Enable JavaScript to run the demos, or open the package guides on GitHub.</noscript>
+      </div>
+      <div class="commands">
+        <details>
+          <summary>Run locally</summary>
+          <p>Use Node.js 24 and pnpm 12. Select a command to copy it.</p>
+          <button><code>git clone https://github.com/aryan-mann/side-labs.git</code></button>
+          <button><code>cd side-labs &amp;&amp; pnpm install --frozen-lockfile</code></button>
+          <button><code id="command">pnpm run dev</code></button>
+        </details>
+        <a id="release" href="https://github.com/aryan-mann/side-labs/releases/tag/block-editor-v0.0.1">Download 0.0.1 ↓</a>
+      </div>
     </section>
   </main>
   <footer>
-    <details>
-      <summary>Set up locally</summary>
-      <button class="action"><code>git clone https://github.com/aryan-mann/side-labs.git</code></button>
-      <button class="action"><code>cd side-labs &amp;&amp; pnpm install --frozen-lockfile</code></button>
-    </details>
-    <p>Node.js 24 &nbsp; / &nbsp; pnpm 12</p>
+    <span>Side Labs</span>
+    <a id="licenses" href="./block-editor/licenses.txt">Third-party licenses</a>
   </footer>
-  <script>
-    for (const button of document.querySelectorAll('.action')) {
-      const code = button.querySelector('code');
-      const command = code.textContent;
-      button.setAttribute('aria-label', 'Copy ' + command);
-      button.insertAdjacentHTML('beforeend', '<svg aria-hidden="true"><use href="#copy"/></svg>');
-      code.setAttribute('aria-live', 'polite');
-      /** Copy this command, or select it for manual copying when the clipboard is unavailable. */
-      button.addEventListener('click', async () => {
-        if (button.hasAttribute('data-copied')) return;
-        try {
-          await navigator.clipboard.writeText(command);
-          button.setAttribute('data-copied', '');
-          code.textContent = 'Copied';
-          /** Restore the command once the confirmation has been visible. */
-          setTimeout(() => {
-            code.textContent = command;
-            button.removeAttribute('data-copied');
-          }, 1400);
-        } catch {
-          window.getSelection().selectAllChildren(code);
-        }
-      });
-    }
-  </script>
 </body>
 </html>

@@ -5,7 +5,7 @@ import type { DocumentNode } from '@side-labs/block-editor/document';
 import '@side-labs/block-editor/style.css';
 import { mediaRegistry as registry } from '@side-labs/block-editor/media';
 import '@side-labs/block-editor/media.css';
-import { exampleDocument, layoutDocument, longDocument, writingDocument } from './fixtures.js';
+import { coastalDocument, exampleDocument, layoutDocument, longDocument, writingDocument } from './fixtures.js';
 import './style.css';
 
 const get = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -36,7 +36,9 @@ const snippetName = get<HTMLInputElement>('snippet-name');
 const draftEnabled = get<HTMLInputElement>('draft-enabled');
 let scheduled = 0;
 let draftTimer: ReturnType<typeof setTimeout> | undefined;
-const editor = createBlockEditor(mount, { document: exampleDocument(), registry, onDocumentChange(change) { queueRefresh(change.source === 'edit'); } });
+const embedded = new URLSearchParams(location.search).has('embed');
+document.documentElement.classList.toggle('embedded', embedded);
+const editor = createBlockEditor(mount, { document: embedded ? coastalDocument() : exampleDocument(), registry, onDocumentChange(change) { queueRefresh(change.source === 'edit'); } });
 let reader: ReturnType<typeof mountDocument> | undefined;
 const say = (message: string, error = false) => { status.textContent = message; status.classList.toggle('error', error); };
 const click = (id: string, run: () => unknown) => get(id).addEventListener('click', async () => {

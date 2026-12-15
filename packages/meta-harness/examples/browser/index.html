@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meta Harness · Side Labs</title>
+  <link rel="stylesheet" href="./terminal.css">
+  <script type="module" src="./browser.ts"></script>
+</head>
+<body>
+  <main>
+    <header><span>meta-harness <small>/ mock provider</small></span><span id="status" role="status">Starting…</span></header>
+    <div id="log" role="log" aria-label="Agent conversation" tabindex="0"></div>
+    <nav aria-label="Suggested commands"></nav>
+    <form>
+      <label for="input">you ›</label>
+      <input id="input" aria-label="Message or command" placeholder="Ask about tasks, calendar or notes" maxlength="400" autocomplete="off" spellcheck="false" disabled>
+      <button disabled type="submit">Run ↵</button>
+    </form>
+    <footer>In memory · Sample data only<button type="button" id="reset">Reset session</button></footer>
+  </main>
+</body>
+</html>

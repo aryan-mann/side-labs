@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" color="#2d42df" viewBox="0 0 450 284" aria-hidden="true">
+        <defs>
+          <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse">
+            <circle cx="6" cy="6" r=".85" fill="#ccd1e0"/>
+          </pattern>
+          <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+            <path d="M0 0V4" stroke="currentColor" stroke-width="1.4"/>
+          </pattern>
+          <path id="plane" d="M225 21 413 92 225 163 37 92Z"/>
+          <path id="wave" d="M0 0Q32 -22 66 0T132 0T198 0T264 0" fill="none" stroke="white" stroke-width="1.45"/>
+          <g id="lines">
+            <use href="#wave"/><use href="#wave" y="6"/><use href="#wave" y="12"/><use href="#wave" y="18"/>
+          </g>
+          <clipPath id="face"><use href="#plane"/></clipPath>
+        </defs>
+        <path fill="url(#dots)" d="M0 0H450V284H0z"/>
+        <g fill="none" stroke="currentColor">
+          <path opacity=".6" stroke-dasharray="2 4" d="M37 68V212M413 68V212M225 4V280"/>
+          <path d="M0 92H12M6 86V98M438 92H450M444 86V98M0 192H12M6 186V198M438 192H450M444 186V198"/>
+        </g>
+        <use href="#plane" y="104" fill="#131d71"/>
+        <use href="#plane" y="100" fill="#a3afff" stroke="currentColor" stroke-width="1.4"/>
+        <use href="#plane" y="100" fill="url(#hatch)"/>
+        <use href="#plane" y="54" fill="currentColor"/>
+        <use href="#plane" y="50" fill="#edf0ff" stroke="currentColor" stroke-width="1.4"/>
+        <path d="M90 148 225 199 360 148M115 145 225 186 335 145M155 145 225 172 295 145" stroke="#7b89fb" fill="none"/>
+        <use href="#plane" y="4" fill="#131d71"/>
+        <use href="#plane" fill="currentColor"/>
+        <g clip-path="url(#face)" opacity=".91">
+          <g transform="matrix(1 .377 -.94 .355 202 13)">
+            <use href="#lines"/><use href="#lines" y="24"/><use href="#lines" y="48"/>
+            <use href="#lines" y="72"/><use href="#lines" y="96"/><use href="#lines" y="120"/>
+            <use href="#lines" y="144"/><use href="#lines" y="168"/><use href="#lines" y="192"/>
+          </g>
+        </g>
+        <use href="#plane" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      </svg>

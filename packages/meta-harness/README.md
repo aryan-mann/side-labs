@@ -2,6 +2,8 @@
 
 An ESM library for applications built on Pi Durable. The host picks storage, model configuration, extensions and authorization. Pi owns admission, transcripts, tool tasks, recovery and compaction. Each harness opens one single-writer session with one or more conversations.
 
+[Try the agent in your browser](https://aryan-mann.github.io/side-labs/#meta-harness) · [Download 0.0.1](https://github.com/aryan-mann/side-labs/releases/tag/meta-harness-v0.0.1)
+
 ## Try a local conversation
 
 Use Node 22.19+ with the four peer packages pinned to 1.5.2 (`@earendil-works/chord`, `pi-ai`, `pi-durable` and `pi-schema`, all under the same scope). The archive contains code and types. The consumer supplies Pi, so its native types and runtime registry remain shared. Install the local archive and its peers together.

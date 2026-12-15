@@ -47,13 +47,14 @@ export const writingDocument = (): BlockDocument => ({ version: 2, doc: { type: 
 ] } });
 
 
+const documentBase = globalThis.document.baseURI;
 export const layoutDocument = (): BlockDocument => ({ version: 3, doc: { type: 'doc', content: [
   heading(1, 'Media & layouts'),
   paragraph(text('Switch this image collection between gallery, masonry, slideshow, and carousel. The same images and captions stay in place.')),
   { type: 'visual', attrs: { kind: 'media', props: { layout: 'gallery', items: [
-    { src: '/assets/demo-dunes.svg', alt: 'Layered dunes under an orange sun', caption: 'Dunes · landscape' },
-    { src: '/assets/demo-pines.svg', alt: 'Evergreen trees and a crescent moon', caption: 'Pines · portrait' },
-    { src: '/assets/demo-coast.svg', alt: 'A lighthouse above blue waves', caption: 'Coast · panorama' },
+    { src: new URL('assets/demo-dunes.svg', documentBase).pathname, alt: 'Layered dunes under an orange sun', caption: 'Dunes · landscape' },
+    { src: new URL('assets/demo-pines.svg', documentBase).pathname, alt: 'Evergreen trees and a crescent moon', caption: 'Pines · portrait' },
+    { src: new URL('assets/demo-coast.svg', documentBase).pathname, alt: 'A lighthouse above blue waves', caption: 'Coast · panorama' },
   ] } } },
   { type: 'columns', content: [
     { type: 'column', content: [heading(3, 'First column'), paragraph(text('Write here like any other paragraph.'))] },
@@ -69,3 +70,14 @@ export const layoutDocument = (): BlockDocument => ({ version: 3, doc: { type: '
       .map(row => ({ type: 'table_row', content: row.map(value => ({ type: 'table_cell', content: [paragraph(text(value))] })) })),
   ] },
 ] } });
+
+/** Seed the public playground with a small, editable gallery and two writing blocks. */
+export function coastalDocument(): BlockDocument {
+  const gallery = layoutDocument().doc.content![2]!;
+  return { version: 3, doc: { type: 'doc', content: [
+    heading(1, 'Coastal field notes'),
+    paragraph(text('We left the dunes at dusk and followed the last stretch of trail to the lighthouse.')),
+    gallery,
+    paragraph(text('Try a different gallery layout, or start a new paragraph with '), text('/', 'code'), text(' to insert a block.')),
+  ] } };
+}

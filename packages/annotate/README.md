@@ -2,6 +2,8 @@
 
 Browser PDF viewer with single-page and continuous modes, selectable text, highlights, boxes and optional pressure-sensitive handwriting. React bindings wrap the same DOM renderer. The host owns the file, controls, storage, history, export and permissions.
 
+[Try the PDF reader in your browser](https://aryan-mann.github.io/side-labs/#annotate) · [Download 0.0.1](https://github.com/aryan-mann/side-labs/releases/tag/annotate-v0.0.1)
+
 ## Install and configure
 
 | Entry point | Purpose |

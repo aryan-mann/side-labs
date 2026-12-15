@@ -1,6 +1,8 @@
-# @side-labs/block-editor · 0.0.1 (local package)
+# @side-labs/block-editor
 
 An ESM, framework-free WYSIWYG editor for paragraphs, headings, lists, checklists, quotes, callouts, code, links, tables, collapsible sections, columns, and registered visual blocks. Install the [release archive](https://github.com/aryan-mann/side-labs/releases/tag/block-editor-v0.0.1) or build from the workspace. The [integration guide](https://github.com/aryan-mann/side-labs/blob/main/docs/editor-integration.md) covers styling, autosave and asset handling.
+
+[Try the block editor in your browser](https://aryan-mann.github.io/side-labs/#block-editor) · [Download 0.0.1](https://github.com/aryan-mann/side-labs/releases/tag/block-editor-v0.0.1)
 
 ```sh
 pnpm add /path/to/side-labs-block-editor-0.0.1.tgz

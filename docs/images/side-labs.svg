@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 960 234" width="960" height="234" role="img" aria-label="Side Labs">
+  <title>Side Labs</title>
+  <rect width="960" height="234" fill="#f8f8f4"/>
+  <g fill="#2d42df" transform="translate(48 48) scale(.87)">
+    <path d="m0 9 15-7 15 7-15 7zm0 6 4-2 11 5 11-5 4 2-15 7zm0 6 4-2 11 5 11-5 4 2-15 7z"/>
+  </g>
+  <text x="87" y="66" fill="#303343" font-family="Menlo,Consolas,monospace" font-size="13" letter-spacing="2">TYPESCRIPT LIBRARIES</text>
+  <text x="41" y="175" fill="#171a21" font-family="'Times New Roman',Times,serif" font-size="116" letter-spacing="-6">Side Labs</text>
+  <g transform="translate(567 5) scale(.79)">
+        <defs>
+          <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse">
+            <circle cx="6" cy="6" r=".85" fill="#ccd1e0"/>
+          </pattern>
+          <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+            <path d="M0 0V4" stroke="#2d42df" stroke-width="1.4"/>
+          </pattern>
+          <path id="plane" d="M225 21 413 92 225 163 37 92Z"/>
+          <path id="wave" d="M0 0Q32 -22 66 0T132 0T198 0T264 0" fill="none" stroke="white" stroke-width="1.45"/>
+          <g id="lines">
+            <use xlink:href="#wave"/><use xlink:href="#wave" y="6"/><use xlink:href="#wave" y="12"/><use xlink:href="#wave" y="18"/>
+          </g>
+          <clipPath id="face"><use xlink:href="#plane"/></clipPath>
+        </defs>
+        <path fill="url(#dots)" d="M0 0H450V284H0z"/>
+        <g fill="none" stroke="#2d42df">
+          <path opacity=".6" stroke-dasharray="2 4" d="M37 68V212M413 68V212M225 4V280"/>
+          <path d="M0 92H12M6 86V98M438 92H450M444 86V98M0 192H12M6 186V198M438 192H450M444 186V198"/>
+        </g>
+        <use xlink:href="#plane" y="104" fill="#131d71"/>
+        <use xlink:href="#plane" y="100" fill="#a3afff" stroke="#2d42df" stroke-width="1.4"/>
+        <use xlink:href="#plane" y="100" fill="url(#hatch)"/>
+        <use xlink:href="#plane" y="54" fill="#2d42df"/>
+        <use xlink:href="#plane" y="50" fill="#edf0ff" stroke="#2d42df" stroke-width="1.4"/>
+        <path d="M90 148 225 199 360 148M115 145 225 186 335 145M155 145 225 172 295 145" stroke="#7b89fb" fill="none"/>
+        <use xlink:href="#plane" y="4" fill="#131d71"/>
+        <use xlink:href="#plane" fill="#2d42df"/>
+        <g clip-path="url(#face)" opacity=".91">
+          <g transform="matrix(1 .377 -.94 .355 202 13)">
+            <use xlink:href="#lines"/><use xlink:href="#lines" y="24"/><use xlink:href="#lines" y="48"/>
+            <use xlink:href="#lines" y="72"/><use xlink:href="#lines" y="96"/><use xlink:href="#lines" y="120"/>
+            <use xlink:href="#lines" y="144"/><use xlink:href="#lines" y="168"/><use xlink:href="#lines" y="192"/>
+          </g>
+        </g>
+        <use xlink:href="#plane" fill="none" stroke="#2d42df" stroke-width="1.5"/>
+      </g>
+</svg>

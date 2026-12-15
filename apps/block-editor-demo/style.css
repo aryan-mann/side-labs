@@ -41,3 +41,19 @@
 .sheet{--ble-editor-min-height:20rem;--ble-editor-padding-block:1rem 3rem;--ble-line:var(--line);--ble-accent:var(--accent-ink)}
 
 .appearance select{margin:0;background:var(--surface)}
+
+/* The package index supplies the frame. Keep the full host controls on the standalone page. */
+.embedded, .embedded[data-theme] { color-scheme: light; background: white }
+.embedded main { padding: 0 }
+.embedded .masthead, .embedded .tools, .embedded .sheet-footer { display: none }
+.embedded .workspace { display: block }
+.embedded .sheet, .embedded .toolbar { border-radius: 0; border-width: 0; box-shadow: none }
+.embedded .toolbar { padding: .6rem 1rem; border-bottom: 1px solid var(--line); background: white }
+.embedded .toolbar button { padding: .43rem .6rem; background: transparent; border-color: transparent }
+.embedded .toolbar button:enabled:hover { background: var(--hover) }
+.embedded #editor { max-width: 940px; margin-inline: auto; padding-top: .25rem }
+.embedded #editor .ble-editor:not(:focus-within) { border-color: transparent }
+@media (max-width: 760px) {
+  .embedded .toolbar { flex-wrap: nowrap; overflow-x: auto; padding: .4rem; scrollbar-width: thin }
+  .embedded .toolbar button { flex: none; min-height: 38px }
+}

@@ -239,13 +239,29 @@ function Reader({ source, documentId, initial }: ReaderProps) {
   </>;
 }
 
+/** Load the bundled worksheet without involving the optional SQLite host. */
+async function practiceSheet() {
+  const response = await fetch(import.meta.env.BASE_URL + 'pen-practice.pdf');
+  if (!response.ok) throw new Error('Practice sheet unavailable');
+  return { source: new File([await response.blob()], 'pen-practice.pdf', { type: 'application/pdf' }),
+    documentId: 'practice-v1' };
+}
+
+/** Start in file, practice, or private preview mode. Only the preview uses server storage. */
 function Host() {
   const [file, setFile] = useState<{ source: File; documentId: string }>();
   const [initial, setInitial] = useState<Snapshot>();
   const [failed, setFailed] = useState(false);
   const persistent = !!document.querySelector('meta[name="annotate-mode"][content="sqlite"]');
   useEffect(() => {
+    let active = true;
     if (persistent) void load().then(setInitial, () => setFailed(true));
+    else if (new URLSearchParams(location.search).has('embed')) {
+      void practiceSheet().then(sheet => {
+        if (active) setFile(file => file ?? sheet);
+      }, () => { if (active) setFailed(true); });
+    }
+    return () => { active = false; };
   }, [persistent]);
   if (persistent) return <main className="preview">
     {initial ? <Reader source="/document.pdf" documentId={initial.documentId} initial={initial} />
@@ -260,12 +276,7 @@ function Host() {
     }} />
     {file ? <Reader key={file.documentId} {...file} /> :
       <div className="startup">
-        <button onClick={async () => {
-          const response = await fetch(import.meta.env.BASE_URL + 'pen-practice.pdf');
-          if (!response.ok) return setFailed(true);
-          setFile({ source: new File([await response.blob()], 'pen-practice.pdf', {type:'application/pdf'}),
-            documentId: 'practice-v1' });
-        }}><Icon name="pen" /> Try handwriting</button>
+        <button onClick={() => void practiceSheet().then(setFile, () => setFailed(true))}><Icon name="pen" /> Try handwriting</button>
         {failed && <p role="alert">Could not open the practice sheet.</p>}
         <button onClick={() => document.getElementById('open-file')?.click()}><Icon name="file" /> Open a PDF</button>
         <small>Notes last until you close this file.</small>
