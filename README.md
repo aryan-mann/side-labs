@@ -2,11 +2,11 @@
 
 Three TypeScript libraries for building editors, PDF readers and long-running agents. Each package has its own entry points and examples. The application supplies storage, permissions and UI.
 
-| Package | What it does | Try it |
-| --- | --- | --- |
-| [Block Editor](packages/block-editor/README.md) | Edit structured documents, render saved JSON and convert supported Markdown or MDX. | [Browser demo](apps/block-editor-demo/README.md) |
-| [Annotate](packages/annotate/README.md) | Read PDFs, highlight text, mark regions and draw with a pen or touch input. | [PDF demo](apps/annotate-demo/README.md) |
-| [`@side-labs/meta-harness`](packages/meta-harness/README.md) | Run durable conversations with tools, approvals, editable queues and background work. | [Terminal demo](packages/meta-harness/examples/bun.ts) · [Worker example](packages/meta-harness/examples/cloudflare) |
+| Package | What it does | Try it | Release |
+| --- | --- | --- | --- |
+| [Block Editor](packages/block-editor/README.md) | Edit structured documents, render saved JSON and convert supported Markdown or MDX. | [Browser demo](apps/block-editor-demo/README.md) | [0.0.1](https://github.com/aryan-mann/side-labs/releases/tag/block-editor-v0.0.1) |
+| [Annotate](packages/annotate/README.md) | Read PDFs, highlight text, mark regions and draw with a pen or touch input. | [PDF demo](apps/annotate-demo/README.md) | [0.0.1](https://github.com/aryan-mann/side-labs/releases/tag/annotate-v0.0.1) |
+| [`@side-labs/meta-harness`](packages/meta-harness/README.md) | Run durable conversations with tools, approvals, editable queues and background work. | [Terminal demo](packages/meta-harness/examples/bun.ts) · [Worker example](packages/meta-harness/examples/cloudflare) | [0.0.1](https://github.com/aryan-mann/side-labs/releases/tag/meta-harness-v0.0.1) |
 
 ## Get started
 
