@@ -1,6 +1,6 @@
 # @side-labs/block-editor · 0.0.1 (local package)
 
-An ESM, framework-free WYSIWYG editor for paragraphs, headings, lists, checklists, quotes, callouts, code, links, tables, collapsible sections, columns, and registered visual blocks. No package has been published. The companion demo in the workspace documents the full format, verification, and limitations.
+An ESM, framework-free WYSIWYG editor for paragraphs, headings, lists, checklists, quotes, callouts, code, links, tables, collapsible sections, columns, and registered visual blocks. Install the [release archive](https://github.com/aryan-mann/side-labs/releases/tag/block-editor-v0.0.1) or build from the workspace. The [integration guide](https://github.com/aryan-mann/side-labs/blob/main/docs/editor-integration.md) covers styling, autosave and asset handling.
 
 ```ts
 import { createBlockEditor } from '@side-labs/block-editor';
@@ -43,4 +43,4 @@ snapshotMount.append(renderDocument(editorWithMedia.getDocument(), { registry })
 
 For private assets, use `createMediaRegistry({ allowURLSources: false, pickAsset, resolveAsset })`. The optional picker runs only on user action and returns a durable `{ assetId, alt? }`. The resolver receives `{ assetId, kind }` and `{ mode, signal }`, and returns `null` or a safe display URL (or a promise). Only the ID is saved. The host owns authentication, preview lifetimes, revocation of object URLs on abort, and CSP for permitted asset origins or `blob:`. A validated `blob:` URL is accepted from a resolver for the current origin, not from stored JSON. Key/recreate the editor by account/document identity; do not call `setDocument` after every autosave acknowledgement.
 
-The npm package remains a private **ESM** tarball, with no React/Svelte peer dependencies. Importing modules, validating JSON or using interchange is safe without a DOM. Create the editor and browser renderers only once a DOM exists (React effect or Svelte `onMount`); call `destroy()` on unmount. There is no built-in HTML-string SSR or framework hydration adapter.
+The **ESM** package has no framework peer dependencies. Importing modules, validating JSON or using interchange is safe without a DOM. Create the editor and browser renderers only once a DOM exists (React effect or Svelte `onMount`); call `destroy()` on unmount. There is no built-in HTML-string SSR or framework hydration adapter.

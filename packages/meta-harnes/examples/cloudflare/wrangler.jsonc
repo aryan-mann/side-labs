@@ -1,0 +1,10 @@
+{
+	"$schema": "../../../../node_modules/wrangler/config-schema.json",
+	"name": "meta-harnes-example",
+	"main": "worker.ts",
+	"compatibility_date": "2026-07-21",
+	"compatibility_flags": ["nodejs_compat"],
+	"workers_dev": false,
+	"durable_objects": { "bindings": [{ "name": "SESSIONS", "class_name": "ExampleSession" }] },
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["ExampleSession"] }]
+}

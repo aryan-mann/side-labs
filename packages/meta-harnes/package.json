@@ -1,0 +1,70 @@
+{
+  "name": "@side-labs/meta-harnes",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Storage-independent application harness for Pi Durable",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aryan-mann/side-labs.git",
+    "directory": "packages/meta-harnes"
+  },
+  "files": [
+    "dist/*.js",
+    "dist/*.d.ts"
+  ],
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "default": "./dist/node.js"
+    },
+    "./sqlite": {
+      "types": "./dist/sqlite.d.ts",
+      "default": "./dist/sqlite.js"
+    },
+    "./cloudflare": {
+      "types": "./dist/cloudflare.d.ts",
+      "default": "./dist/cloudflare.js"
+    },
+    "./testing": {
+      "types": "./dist/testing.d.ts",
+      "default": "./dist/testing.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "npm run build",
+    "profile": "npm run build && node scripts/profile.mjs",
+    "check": "tsc --noEmit",
+    "worker:check": "tsc --noEmit -p tsconfig.worker.json",
+    "test": "npm run build && npm run worker:check && vitest run"
+  },
+  "peerDependencies": {
+    "@earendil-works/chord": "1.5.2",
+    "@earendil-works/pi-ai": "1.5.2",
+    "@earendil-works/pi-durable": "1.5.2",
+    "@earendil-works/pi-schema": "1.5.2"
+  },
+  "devDependencies": {
+    "@earendil-works/chord": "1.5.2",
+    "@earendil-works/pi-ai": "1.5.2",
+    "@earendil-works/pi-durable": "1.5.2",
+    "@earendil-works/pi-schema": "1.5.2",
+    "@types/node": "^26.1.1",
+    "@cloudflare/workers-types": "5.20260723.1",
+    "esbuild": "0.28.2",
+    "miniflare": "4.20260721.0",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.10"
+  },
+  "engines": {
+    "node": ">=22.19.0"
+  }
+}
