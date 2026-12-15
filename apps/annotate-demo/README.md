@@ -4,7 +4,7 @@ This app consumes the [Annotate package](../../packages/annotate/README.md) thro
 
 ## Run locally
 
-Use Node 24. From the Side Labs root, run `npm ci` and `npm run dev:annotate`. Open [the demo](http://127.0.0.1:4180/) and choose a PDF. The development server uses the built package, so rebuild with `npm run build --workspace @side-labs/annotate` after changing library source.
+Use Node 24. From the Side Labs root, run `pnpm install --frozen-lockfile` and `pnpm run dev:annotate`. Open [the demo](http://127.0.0.1:4180/) and choose a PDF. The development server uses the built package, so rebuild with `pnpm --filter @side-labs/annotate run build` after changing library source.
 
 - Select text and press Escape or the highlighter icon to keep the mark. Clicking elsewhere discards an empty selection. Choose **Draw box** to anchor a region.
 - Type to save a draft. Enter sends a message and Shift+Enter inserts a line. **Question** adds a scripted reply labeled **Mock AI**. No model is called.
@@ -30,7 +30,7 @@ To regenerate the fixture, run `python3 apps/annotate-demo/worksheet.py /path/to
 The [preview launcher](../../scripts/annotate-preview.mjs) uses an active user-owned Tailscale node with MagicDNS and HTTPS. It serves the built demo and one PDF to the node owner's account over Tailscale Serve. Choose an unused HTTPS port and keep the source PDF and database outside the checkout.
 
 ```sh
-npm run build
+pnpm run build
 node scripts/annotate-preview.mjs apps/annotate-demo/public/pen-practice.pdf /path/to/ink.sqlite 8453
 ```
 

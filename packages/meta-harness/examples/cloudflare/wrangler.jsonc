@@ -1,6 +1,5 @@
 {
-	"$schema": "../../../../node_modules/wrangler/config-schema.json",
-	"name": "meta-harnes-example",
+	"name": "meta-harness-example",
 	"main": "worker.ts",
 	"compatibility_date": "2026-07-21",
 	"compatibility_flags": ["nodejs_compat"],

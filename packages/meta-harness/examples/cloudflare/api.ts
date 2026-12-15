@@ -1,6 +1,6 @@
 import { BACKGROUND_CONTEXT as ctx } from "@earendil-works/chord/context"
 import { type CommitObservation, ConversationBusy, ConversationIdle, type JsonObject, type ModelRef, type SubmissionId, type TaskId } from "@earendil-works/pi-durable"
-import { type AgentHarness, ApprovalsDoc, type createConversationSettings, createScheduler, RunLimitsDoc, type ScheduleSpec, SettingsConflict } from "@side-labs/meta-harnes"
+import { type AgentHarness, ApprovalsDoc, type createConversationSettings, createScheduler, RunLimitsDoc, type ScheduleSpec, SettingsConflict } from "@side-labs/meta-harness"
 import type { exampleGuards } from "./composition.ts"
 
 export type ExampleServices = Partial<ReturnType<ReturnType<typeof exampleGuards>["bind"]>> & {

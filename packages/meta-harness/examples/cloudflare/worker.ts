@@ -1,6 +1,6 @@
 import { DurableObject } from "cloudflare:workers"
-import { createConversationSettings, createScheduler } from "@side-labs/meta-harnes"
-import { type CloudflareHarness, openCloudflareHarness } from "@side-labs/meta-harnes/cloudflare"
+import { createConversationSettings, createScheduler } from "@side-labs/meta-harness"
+import { type CloudflareHarness, openCloudflareHarness } from "@side-labs/meta-harness/cloudflare"
 import { createExampleApi } from "./api.ts"
 import { exampleGuards, exampleOptions } from "./composition.ts"
 

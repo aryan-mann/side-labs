@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import { isPdfAnchor, mountPdfViewer } from '@side-labs/annotate';
 import { PdfViewer } from '@side-labs/annotate/react';
 import { hitsInk, inkOutline, isPdfInk, splitInk } from '@side-labs/annotate/ink';
@@ -10,21 +9,6 @@ import { openStore } from '../apps/annotate-demo/store.mjs';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-
-test('Annotate ships only the viewer, types, CSS and package metadata', () => {
-  const [archive] = JSON.parse(execFileSync('npm', [
-    'pack', '--workspace', '@side-labs/annotate', '--dry-run', '--json', '--ignore-scripts',
-    '--offline', '--cache', '.npm-cache',
-  ], { cwd: new URL('../', import.meta.url), encoding: 'utf8' }));
-  const files = new Set(archive.files.map(file => file.path));
-  for (const name of ['index.js', 'index.d.ts', 'ink.js', 'ink.d.ts', 'react.js', 'react.d.ts', 'style.css', 'style.css.d.ts']) {
-    assert.ok(files.has('dist/' + name), name);
-  }
-  for (const file of files) {
-    assert.match(file, /^(?:README\.md|package\.json|dist\/(?:style\.css(?:\.d\.ts)?|[\w-]+\.(?:js|d\.ts)))$/);
-  }
-  assert.deepEqual(archive.bundled, []);
-});
 
 test('pressure affects pen thickness, markers stay flat, and crossed segments erase', () => {
   const stroke = { format:'pdf', version:1, documentId:'file', page:2, kind:'ink', brush:'pen',

@@ -1,0 +1,17 @@
+{
+  "name": "@side-labs/annotate-demo",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@side-labs/annotate": "workspace:*",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "6.5.438",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "vite": "^7.3.0"
+  }
+}

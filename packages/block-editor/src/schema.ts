@@ -55,7 +55,7 @@ const base = new Schema({
     code: { excludes: 'strong em', code: true, toDOM: () => ['code', 0], parseDOM: [{ tag: 'code' }] },
   },
 });
-export const schema = new Schema({
+export const schema: Schema = new Schema({
   nodes: addListNodes(base.spec.nodes, 'paragraph (paragraph | bullet_list | ordered_list)*', 'block ordinary'),
   marks: base.spec.marks,
 });

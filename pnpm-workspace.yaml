@@ -1,0 +1,14 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+
+# Keep optional peers such as React scoped to the packages that use them.
+resolvePeersFromWorkspaceRoot: false
+
+allowBuilds:
+  '@google/genai': false
+  esbuild: true
+  fsevents: false
+  protobufjs: false
+  sharp: true
+  workerd: true

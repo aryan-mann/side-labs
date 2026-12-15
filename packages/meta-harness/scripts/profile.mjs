@@ -305,7 +305,7 @@ async function dormant(path, count, active) {
 		await app.close()
 	}
 }
-const dir = await mkdtemp(join(tmpdir(), "meta-harnes-profile-"))
+const dir = await mkdtemp(join(tmpdir(), "meta-harness-profile-"))
 try {
 	console.log(JSON.stringify({ dormant: await dormant(join(dir, "dormant.db"), 990, 10) }))
 	const full = await promptProfile(false),

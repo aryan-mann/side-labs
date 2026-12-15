@@ -7,8 +7,8 @@ This app is a local integration harness for `@side-labs/block-editor`, not a sec
 From the [monorepo root](../../README.md) (Node 22.12+, Node 24 recommended):
 
 ```sh
-npm ci
-npm run dev
+pnpm install --frozen-lockfile
+pnpm run dev
 ```
 
 Open **http://127.0.0.1:4173**. The dev server is loopback only; stop it with `Ctrl+C`.

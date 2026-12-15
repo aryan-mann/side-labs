@@ -2,6 +2,10 @@
 
 An ESM, framework-free WYSIWYG editor for paragraphs, headings, lists, checklists, quotes, callouts, code, links, tables, collapsible sections, columns, and registered visual blocks. Install the [release archive](https://github.com/aryan-mann/side-labs/releases/tag/block-editor-v0.0.1) or build from the workspace. The [integration guide](https://github.com/aryan-mann/side-labs/blob/main/docs/editor-integration.md) covers styling, autosave and asset handling.
 
+```sh
+pnpm add /path/to/side-labs-block-editor-0.0.1.tgz
+```
+
 ```ts
 import { createBlockEditor } from '@side-labs/block-editor';
 import { renderDocument } from '@side-labs/block-editor/document';

@@ -4,10 +4,10 @@ import { obj } from "@earendil-works/pi-schema"
 import {
 	AgentHarness, ApprovalsDoc, BACKGROUND_CONTEXT as ctx, createToolPermissions, createObserver, createToolIntent, defineExtension,
 	defineTool, guardProvider, memoryStorage, observeHarness,
-} from "@side-labs/meta-harnes"
+} from "@side-labs/meta-harness"
 import {
 	createLoopFixture, createTestModels, fauxAssistantMessage, fauxToolCall, withStreamFaults,
-} from "@side-labs/meta-harnes/testing"
+} from "@side-labs/meta-harness/testing"
 
 const topics = ["tasks", "calendar", "notes"] as const
 const data = {
@@ -211,7 +211,7 @@ async function turn(input: string) {
 
 try {
 	await app.resume()
-	console.log(paint(1, "meta-harnes") + paint(2, "   /   mock provider   /   in memory\n"))
+	console.log(paint(1, "meta-harness") + paint(2, "   /   mock provider   /   in memory\n"))
 	const arg = process.argv.slice(2).join(" ").trim()
 	if (arg) {
 		for (const input of arg === "--demo" ? ["Plan my day", "/retry", "/repair", "/loop 42", "/ask", "First idea", "Second idea", "/edit 1 Edited idea", "/stop", "/resume", "/ask", "/allow"] : [arg]) {

@@ -5,9 +5,9 @@
 Run these commands from the repository root with Node.js 24.
 
 ```sh
-npm ci
-PLAYWRIGHT_BROWSERS_PATH=0 npx playwright install chromium --only-shell
-npm run measure
+pnpm install --frozen-lockfile
+PLAYWRIGHT_BROWSERS_PATH=0 pnpm exec playwright install chromium --only-shell
+pnpm run measure
 ```
 
 The [measurement script](../scripts/measure.mjs) reports raw, gzip and Brotli sizes. The [browser workload](../tests/large.spec.mjs) measures loading, editing, serialization and rendering a separate snapshot of a 600-block document. Timing to a second animation frame approximates visible latency. It includes browser scheduling.
@@ -20,7 +20,7 @@ Compare runs with the same browser, machine, viewport and fixture. The current f
 
 ### Production footprint
 
-Node 24.22.2; Vite 7.3.8 production demo build. Standalone entries and both architecture fixtures use the same esbuild browser ESM minifier (ES2022, production mode, dependency-inclusive). Sizes are **KiB** (1,024 bytes) measured with `node scripts/measure.mjs --architecture` after `npm run build`.
+Node 24.22.2; Vite 7.3.8 production demo build. Standalone entries and both architecture fixtures use the same esbuild browser ESM minifier (ES2022, production mode, dependency-inclusive). Sizes are **KiB** (1,024 bytes) measured with `node scripts/measure.mjs --architecture` after `pnpm run build`.
 
 | Asset | Raw | gzip | Brotli |
 |---|---:|---:|---:|
@@ -44,8 +44,8 @@ The optional adapter is a separate lazy chunk; the browser test confirms it is n
 Both fixtures mount the same basic block/mark repertoire and include keymap, list operations and history. Neither implements the product's slash/drag/registry UI, persistence or read-only rendering. The ~17 KiB gzip difference is for these entry points specific to this configuration, not an apples-to-apples complete product or a Tiptap performance comparison. The fixtures expose the underlying editor objects as a comparison API, so their optimized subgraphs need not match the production package's.
 
 ```sh
-npm ci --prefix scripts/architecture --cache "$PWD/.npm-cache"  # only needed for comparison
-npm run build
+pnpm --dir scripts/architecture --ignore-workspace install --frozen-lockfile  # only needed for comparison
+pnpm run build
 node scripts/measure.mjs --architecture
 ```
 
@@ -61,7 +61,7 @@ Built demo, loopback preview, Chromium headless shell 159.0.8154.6 on macOS; vie
 | Capture and pretty-serialize JSON | 1.6 ms | 1.5–1.9 ms |
 | Capture JSON and build detached read-only DOM (excludes attaching/painting) | 2.2 ms | 2.1–2.5 ms |
 
-Reproduce with `npm run measure` (requires the Chromium install above). The demo does not run a host `onChange` callback, autosave, serialize on every keypress, or render a parallel preview while typing. Synchronous revalidation is O(document size) when a snapshot is requested. There is no virtualization; this is a bounded local observation, not a performance guarantee.
+Reproduce with `pnpm run measure` (requires the Chromium install above). The demo does not run a host `onChange` callback, autosave, serialize on every keypress, or render a parallel preview while typing. Synchronous revalidation is O(document size) when a snapshot is requested. There is no virtualization; this is a bounded local observation, not a performance guarantee.
 
 ### Text fixture
 

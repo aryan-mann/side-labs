@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { PDFDocument, PDFName, PDFString, degrees } from 'pdf-lib';
 import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { openStore } from '../apps/annotate-demo/store.mjs';
 
@@ -213,6 +214,10 @@ test('box preview, escape, reverse drag, navigation, and activation on a rotated
   await expect(box).toHaveCount(1);
 });
 
+/**
+ * Mount the standalone viewer with the worker from the installed PDF.js package.
+ * @param {import('@playwright/test').Page} page - Browser page for the independent host.
+ */
 async function standalone(page) {
   const script = await build({ stdin: { resolveDir: process.cwd(), contents: `
     import { mountPdfViewer } from '@side-labs/annotate';
@@ -221,7 +226,7 @@ async function standalone(page) {
     window.mount = mountPdfViewer;
   ` }, bundle: true, format: 'esm', write: false });
   await page.route('**/fixture-worker.mjs', route => route.fulfill({
-    path: 'node_modules/pdfjs-dist/build/pdf.worker.min.mjs', contentType: 'text/javascript',
+    path: fileURLToPath(import.meta.resolve('pdfjs-dist/build/pdf.worker.min.mjs')), contentType: 'text/javascript',
   }));
   await page.goto('/');
   await page.setContent('<div id="host" style="width:300px"></div>');

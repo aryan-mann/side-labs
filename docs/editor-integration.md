@@ -32,4 +32,4 @@ The reader accepts v1–v3 JSON. The editor emits v3 for native tables, collapsi
 
 Formatted paste rebuilds supported markup without mounting the original HTML. Set `formattedPaste: false` to accept plain text only. Media blocks require an explicit load action for cross-origin images and videos. Bookmarks do not fetch metadata.
 
-For a production build of the editor demo on an owner-only tailnet, run `npm run build` followed by `node scripts/tailnet-preview.mjs 8450` from the repository root. Choose an unused HTTPS port. Stop the preview with Ctrl+C.
+For a production build of the editor demo on an owner-only tailnet, run `pnpm run build` followed by `node scripts/tailnet-preview.mjs 8450` from the repository root. Choose an unused HTTPS port. Stop the preview with Ctrl+C.

@@ -2,7 +2,7 @@ import { createModels } from "@earendil-works/pi-ai/models"
 import { type FauxResponseFactory, fauxAssistantMessage, fauxProvider, fauxToolCall } from "@earendil-works/pi-ai/providers/faux"
 import { defineDoc, defineExtension, type HarnessOptions, type ModelRef, section } from "@earendil-works/pi-durable"
 import { obj, str } from "@earendil-works/pi-schema"
-import { type AgentHarness, type AgentHarnessOptions, createApprovals, createRunLimits, defineHostTool } from "@side-labs/meta-harnes"
+import { type AgentHarness, type AgentHarnessOptions, createApprovals, createRunLimits, defineHostTool } from "@side-labs/meta-harness"
 
 const Notes = defineDoc<{ items: { id: number; text: string }[] }>({
 	kind: "example.notes",

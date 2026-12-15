@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { AgentHarness, BACKGROUND_CONTEXT, defineExtension, defineHostTool, memoryStorage } from '@side-labs/meta-harnes';
-import { createLoopFixture, createTestModels, fauxToolCall, loopPlan } from '@side-labs/meta-harnes/testing';
+import { AgentHarness, BACKGROUND_CONTEXT, defineExtension, defineHostTool, memoryStorage } from '@side-labs/meta-harness';
+import { createLoopFixture, createTestModels, fauxToolCall, loopPlan } from '@side-labs/meta-harness/testing';
 
 test('an independent host can run a seeded tool loop and replay the original receipt', { timeout: 15_000 }, async () => {
   const topics = ['receipts', 'shipments', 'stock'];

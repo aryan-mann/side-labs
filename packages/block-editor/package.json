@@ -54,8 +54,12 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json && node scripts/copy-style.mjs",
-    "prepack": "npm run build"
+    "prepack": "pnpm run build"
   },
   "main": "./dist/index.js",
-  "types": "./dist/index.d.ts"
+  "types": "./dist/index.d.ts",
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "@types/mdast": "^4.0.4"
+  }
 }

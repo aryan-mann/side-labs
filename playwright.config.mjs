@@ -7,7 +7,7 @@ export default defineConfig({
   testDir: './tests', testMatch: '**/*.spec.mjs', workers: 1, reporter: 'list',
   use: { baseURL: url, browserName: 'chromium', viewport: { width: 1360, height: 1000 } },
   webServer: {
-    command: `npm exec -- vite preview --host 127.0.0.1 --port ${port} --strictPort`,
+    command: `pnpm exec vite preview --host 127.0.0.1 --port ${port} --strictPort`,
     url, reuseExistingServer: false,
   },
 });

@@ -1,0 +1,8 @@
+{
+  "name": "@side-labs/block-editor-demo",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@side-labs/block-editor": "workspace:*"
+  }
+}

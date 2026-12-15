@@ -12,7 +12,7 @@ import { createTestModels, registerStorageConformance } from "../src/testing.js"
  * @param run - Consumer of the isolated temporary directory.
  */
 async function inDirectory(run: (dir: string) => Promise<void>) {
-	const dir = await mkdtemp(join(tmpdir(), "meta-harnes-"))
+	const dir = await mkdtemp(join(tmpdir(), "meta-harness-"))
 	try {
 		await run(dir)
 	} finally {

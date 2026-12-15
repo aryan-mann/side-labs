@@ -49,11 +49,12 @@
   "devDependencies": {
     "@types/react": "19.3.3",
     "pdfjs-dist": "6.5.438",
-    "react": "19.2.8"
+    "react": "19.2.8",
+    "typescript": "^5.9.3"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json && node scripts/copy-style.mjs",
-    "prepack": "npm run build"
+    "prepack": "pnpm run build"
   },
   "dependencies": {
     "perfect-freehand": "1.2.3"

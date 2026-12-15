@@ -1,5 +1,5 @@
 {
-  "name": "@side-labs/meta-harnes",
+  "name": "@side-labs/meta-harness",
   "version": "0.0.1",
   "private": true,
   "type": "module",
@@ -7,7 +7,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/aryan-mann/side-labs.git",
-    "directory": "packages/meta-harnes"
+    "directory": "packages/meta-harness"
   },
   "files": [
     "dist/*.js",
@@ -40,11 +40,11 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "prepack": "npm run build",
-    "profile": "npm run build && node scripts/profile.mjs",
+    "prepack": "pnpm run build",
+    "profile": "pnpm run build && node scripts/profile.mjs",
     "check": "tsc --noEmit",
     "worker:check": "tsc --noEmit -p tsconfig.worker.json",
-    "test": "npm run build && npm run worker:check && vitest run"
+    "test": "pnpm run build && pnpm run worker:check && vitest run"
   },
   "peerDependencies": {
     "@earendil-works/chord": "1.5.2",

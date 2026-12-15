@@ -1,15 +1,21 @@
-# @side-labs/meta-harnes
+# @side-labs/meta-harness
 
 An ESM library for applications built on Pi Durable. The host picks storage, model configuration, extensions and authorization. Pi owns admission, transcripts, tool tasks, recovery and compaction. Each harness opens one single-writer session with one or more conversations.
 
 ## Try a local conversation
 
-Use Node 22.19+ with the four peer packages pinned to 1.5.2 (`@earendil-works/chord`, `pi-ai`, `pi-durable` and `pi-schema`, all under the same scope). The archive contains code and types. The consumer supplies Pi, so its native types and runtime registry remain shared.
+Use Node 22.19+ with the four peer packages pinned to 1.5.2 (`@earendil-works/chord`, `pi-ai`, `pi-durable` and `pi-schema`, all under the same scope). The archive contains code and types. The consumer supplies Pi, so its native types and runtime registry remain shared. Install the local archive and its peers together.
+
+```sh
+pnpm add --save-exact /path/to/side-labs-meta-harness-0.0.1.tgz \
+  @earendil-works/chord@1.5.2 @earendil-works/pi-ai@1.5.2 \
+  @earendil-works/pi-durable@1.5.2 @earendil-works/pi-schema@1.5.2
+```
 
 ```ts
-import { AgentHarness, BACKGROUND_CONTEXT } from "@side-labs/meta-harnes"
-import { nodeSqlite } from "@side-labs/meta-harnes/node"
-import { createTestModels } from "@side-labs/meta-harnes/testing"
+import { AgentHarness, BACKGROUND_CONTEXT } from "@side-labs/meta-harness"
+import { nodeSqlite } from "@side-labs/meta-harness/node"
+import { createTestModels } from "@side-labs/meta-harness/testing"
 
 const storage = nodeSqlite("./session.sqlite", { prefix: "assistant_" })
 const app = await AgentHarness.open(storage, createTestModels())
@@ -48,13 +54,13 @@ Use object schemas with a free top-level `intent` property. The plugin makes it 
 | `durableObjectSqlite(storage)` | `/cloudflare` | Object-local SQLite. Use the alarm adapter below in a Worker |
 | A Pi `Storage` or `StorageProvider` | main | Host-defined |
 
-The provider is a function that takes a cancellation context and returns a fresh Pi store, synchronously or asynchronously. This avoids a second persistence protocol. A store must provide atomic commits, ordered durable receipts, monotonically minted IDs, cursor scans and consistent reads after commit. Run the storage conformance suite in `/testing` against any new backend. The [storage tests](https://github.com/aryan-mann/side-labs/blob/main/packages/meta-harnes/test/storage.test.ts) demonstrate the contract.
+The provider is a function that takes a cancellation context and returns a fresh Pi store, synchronously or asynchronously. This avoids a second persistence protocol. A store must provide atomic commits, ordered durable receipts, monotonically minted IDs, cursor scans and consistent reads after commit. Run the storage conformance suite in `/testing` against any new backend. The [storage tests](https://github.com/aryan-mann/side-labs/blob/main/packages/meta-harness/test/storage.test.ts) demonstrate the contract.
 
 For a SQLite driver implement `SqliteDatabase` from `/sqlite` and pass a connection factory. The driver serializes transactions, rolls back rejected callbacks and releases the lease on close. Pi creates its own tables. A stable prefix isolates those tables from application data. Changing it selects a different session.
 
 ```ts
-import type { StorageProvider } from "@side-labs/meta-harnes"
-import { sqliteStorage, type SqliteDatabase } from "@side-labs/meta-harnes/sqlite"
+import type { StorageProvider } from "@side-labs/meta-harness"
+import { sqliteStorage, type SqliteDatabase } from "@side-labs/meta-harness/sqlite"
 
 declare function acquire(signal?: AbortSignal): Promise<SqliteDatabase>
 const storage: StorageProvider = sqliteStorage(
@@ -67,7 +73,7 @@ A provider owns partial resources until it returns. After handoff the harness ow
 
 ## Durable Objects
 
-Call `openCloudflareHarness(ctx, options)` from the object's initialization barrier. It reserves recovery alarms before admission, defaults to SQLite on that object, awaits `options.initialize(harness)` before replay, and resumes existing work. Forward native `alarm()` to the returned session's `alarm()`. Pass an optional `options.storage` provider to replace persistence while retaining alarm handling. Forward fatal aborts to the object context. Give this adapter exclusive ownership of the alarm. Authenticate before choosing the object. See [the Worker fixture](https://github.com/aryan-mann/side-labs/tree/main/packages/meta-harnes/examples/cloudflare).
+Call `openCloudflareHarness(ctx, options)` from the object's initialization barrier. It reserves recovery alarms before admission, defaults to SQLite on that object, awaits `options.initialize(harness)` before replay, and resumes existing work. Forward native `alarm()` to the returned session's `alarm()`. Pass an optional `options.storage` provider to replace persistence while retaining alarm handling. Forward fatal aborts to the object context. Give this adapter exclusive ownership of the alarm. Authenticate before choosing the object. See [the Worker fixture](https://github.com/aryan-mann/side-labs/tree/main/packages/meta-harness/examples/cloudflare).
 
 ## Conversation and tool behavior
 
@@ -79,7 +85,9 @@ Call `openCloudflareHarness(ctx, options)` from the object's initialization barr
 
 ## Optional conversation controls
 
-Run `bun examples/bun.ts` after building. Try `/ask`, type two follow-ups, then `/edit 1 New direction`, `/stop` and `/resume`. Try `/send 2` while waiting to interrupt with the second draft. The example uses synthetic data and memory storage.
+From the repository root, run `pnpm run demo:meta-harness` on Node.js 24. Add `--demo` for a scripted walkthrough. You can also run `bun packages/meta-harness/examples/bun.ts` after building.
+
+Try `/ask`, type two follow-ups, then `/edit 1 New direction`, `/stop` and `/resume`. Try `/send 2` while waiting to interrupt with the second draft. The example uses synthetic data and memory storage.
 
 ```ts
 const { runId, items } = await chat.queue.snapshot()
@@ -131,9 +139,9 @@ Use `queueOrder` and `amendInbox` inside the native control transaction alongsid
 
 ## Build and verify
 
-Keep `@side-labs/meta-harnes` at `0.0.1` until its first release. Identify local builds by the SHA-256 digest of the packed archive.
+Keep `@side-labs/meta-harness` at `0.0.1` until its first release. Identify local builds by the SHA-256 digest of the packed archive.
 
-From the Side Labs root run `npm ci`, `npm run check`, `npm test` and `npm run pack:meta-harnes`. The archive is written to `release/`. For focused library and Worker tests run `npm run test:meta-harnes`. Test the independent consumer with `node --test tests/meta-harnes.test.mjs` after building.
+From the Side Labs root run `pnpm install --frozen-lockfile`, `pnpm run check`, `pnpm test` and `pnpm run pack:meta-harness`. The archive is written to `release/`. For focused library and Worker tests run `pnpm run test:meta-harness`. Test the independent consumer with `node --test tests/meta-harness.test.mjs` after building.
 
 ## Progressive discovery
 
@@ -149,7 +157,7 @@ Use `promptSections(keys, render)` to derive multiple untagged sections from one
 
 Use one `createCommandQueue()` per execution owner. Serialize short control and admission calls only. On open, run `recoverQueue({source, known, load, admit})` inside initialize before resume. On alarms use `alarm(repair)`. Supply an ordered iterable of durable host IDs and a scoped snapshot of native receipts. Load only missing content, in bounded parallel groups. Admit it in order with stable request IDs and commit the receipt together with Pi submission. Stop on error, refresh known IDs and retry. The host owns pause and release policy. `withdrawQueued` distinguishes placement from withdrawal and refuses missing receipts. Use `receiptArchive` to store compact terminal identities transactionally while dropping payloads from the active document.
 
-Run `npm run profile --workspace @side-labs/meta-harnes` from the root. The local synthetic workloads measure incremental discovery over SQLite, simulated prompt-cache writes, a dropped queue acknowledgement and concurrent tool loops. Timings include the local runtime and exclude network and real model latency.
+Run `pnpm --filter @side-labs/meta-harness run profile` from the root. The local synthetic workloads measure incremental discovery over SQLite, simulated prompt-cache writes, a dropped queue acknowledgement and concurrent tool loops. Timings include the local runtime and exclude network and real model latency.
 
 ### Optional host hooks
 

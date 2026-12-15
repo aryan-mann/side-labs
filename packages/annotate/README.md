@@ -11,12 +11,12 @@ Browser PDF viewer with single-page and continuous modes, selectable text, highl
 | `@side-labs/annotate/ink` | Optional pressure-sensitive vector overlay and stroke geometry |
 | `@side-labs/annotate/style.css` | Page layout, selectable text layer and annotation overlays |
 
-Download the ESM archive from the [Annotate 0.2.0 release](https://github.com/aryan-mann/side-labs/releases/tag/annotate-v0.2.0), or check out `annotate-v0.2.0` and run `npm ci` and `npm run pack:annotate` at the Side Labs root. The archive in `release/` includes TypeScript declarations. The package has no dependency on a server, database, routing or chat provider.
+Download the ESM archive from the [Annotate 0.2.0 release](https://github.com/aryan-mann/side-labs/releases/tag/annotate-v0.2.0), or build the current checkout with `pnpm install --frozen-lockfile` and `pnpm run pack:annotate` at the Side Labs root. The archive in `release/` includes TypeScript declarations. The package has no dependency on a server, database, routing or chat provider.
 
 In a Vite consumer, install the tarball and its PDF.js peer together. React 18.2 or 19 is needed only for the React entry point.
 
 ```sh
-npm install /path/to/side-labs-annotate-0.2.0.tgz pdfjs-dist@6.5.438
+pnpm add --save-exact /path/to/side-labs-annotate-0.2.0.tgz pdfjs-dist@6.5.438
 ```
 
 Configure the matching worker once in the browser before mounting. Use the same PDF.js installation for this import and the package peer. Import the stylesheet once for correct positioning. For server rendering, put the following setup in the client entry point. Importing the library alone does not initialize PDF.js.
