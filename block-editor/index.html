@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Block Editor · Side Labs</title>
+  <script type="module" crossorigin src="/side-labs/block-editor/assets/index-BG-3B5qp.js"></script>
+  <link rel="stylesheet" crossorigin href="/side-labs/block-editor/assets/index-wfGQLTG8.css">
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <div>
+        <span class="eyebrow">SIDE LABS / PLAYGROUND</span>
+        <h1>Block Editor</h1>
+        <p>A small writing surface for structured documents.</p>
+      </div>
+      <div class="appearance">
+        <label for="appearance">Appearance</label>
+        <select id="appearance">
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+          <option value="system" selected>System</option>
+        </select>
+      </div>
+    </header>
+    <div class="workspace">
+      <section class="sheet" aria-label="Authoring">
+        <div class="toolbar" role="group" aria-label="Authoring tools">
+          <button data-command="paragraph">Text</button><button data-command="heading1">H1</button><button data-command="heading2">H2</button><button data-command="heading3">H3</button>
+          <span class="divider"></span>
+          <button data-command="bold"><b>Bold</b></button><button data-command="italic"><i>Italic</i></button><button data-command="code">Code</button>
+          <button data-command="bulletList">Bullets</button><button data-command="orderedList">Numbers</button>
+          <span class="divider"></span>
+          <button id="undo">Undo</button><button id="redo">Redo</button><button id="move-up" aria-label="Move block up">↑</button><button id="move-down" aria-label="Move block down">↓</button>
+        </div>
+        <div id="editor"></div>
+        <div class="sheet-footer">Type <kbd>/</kbd> to insert. Click the dotted handle for actions or drag it to move a block. Use <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>↑</kbd>/<kbd>↓</kbd> to reorder by keyboard. Select text for formatting.</div>
+      </section>
+      <aside class="tools" aria-label="Document actions">
+        <section class="card">
+          <h2>Local document</h2><p>One browser-local save slot. Nothing is uploaded.</p>
+          <div class="actions"><button id="save" class="primary">Save locally</button><button id="load">Load saved</button></div>
+        </section>
+        <section class="card">
+          <h2>Transfer</h2><p>JSON preserves the document. Markdown and MDX are limited, checked subsets. Callouts stay in JSON.</p>
+          <label for="format">Format</label><select id="format"><option value="json">JSON</option><option value="markdown">Markdown</option><option value="mdx">Restricted MDX</option></select>
+          <label for="transfer">Document text</label><textarea id="transfer" rows="6" spellcheck="false" placeholder="Export or paste a document here…"></textarea>
+          <div class="actions"><button id="export">Export</button><button id="import">Import</button></div>
+        </section>
+        <section class="card">
+          <h2>Try it</h2><p>Load the example, stress-test a long post, or snapshot the document using the read-only renderer.</p>
+          <div class="actions"><button id="sample">Load example</button><button id="writing-sample">Load writing blocks</button><button id="layout-sample">Load media &amp; layouts</button><button id="long-post">Load long post</button><button id="preview">Render preview</button></div>
+        </section>
+        <details id="outline-panel" class="card" open>
+          <summary>Document outline</summary>
+          <nav id="outline" aria-label="Document outline"></nav>
+        </details>
+        <section class="card" aria-label="Reusable snippets">
+          <h2>Reusable snippets</h2><p>Copy the selected blocks, or the current block, to this browser.</p>
+          <label for="snippet-name">Snippet name</label><input id="snippet-name" maxlength="60" type="text">
+          <div class="actions"><button id="save-snippet">Save snippet</button></div>
+          <label for="snippet-picker">Saved snippets</label><select id="snippet-picker"></select>
+          <div class="actions"><button id="insert-snippet">Insert snippet</button><button id="delete-snippet">Delete snippet</button></div>
+        </section>
+        <details class="card">
+          <summary>Draft recovery</summary>
+          <label class="draft-option"><input id="draft-enabled" type="checkbox"> Keep a recovery copy in this browser</label>
+          <div class="actions"><button id="restore-draft">Restore draft</button><button id="clear-draft">Clear draft</button></div>
+        </details>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </aside>
+    </div>
+    <section id="preview-panel" class="card preview-panel" hidden aria-label="Read-only preview">
+      <div class="preview-header"><h2>Read-only snapshot</h2><button id="close-preview">Close preview</button></div>
+      <div id="preview-content"></div>
+    </section>
+  </main>
+</body>
+</html>

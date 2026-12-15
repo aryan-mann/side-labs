@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Side Labs — TypeScript playgrounds</title>
+  <meta name="description" content="Edit a document, write on a PDF or run a mock agent. Try three TypeScript libraries in your browser.">
+  <meta property="og:title" content="Side Labs">
+  <meta property="og:description" content="TypeScript libraries for writing, reading and running agents. Try all three in the browser.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://aryan-mann.github.io/side-labs/">
+  <meta property="og:image" content="https://aryan-mann.github.io/side-labs/images/social-preview.png">
+  <meta property="og:image:alt" content="Side Labs — Block Editor, Annotate and Meta Harness">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="./images/icon.svg">
+  <link rel="stylesheet" href="./site.css">
+  <script type="module" src="./site.js"></script>
+</head>
+<body>
+  <header>
+    <span class="label"><img src="./images/icon.svg" alt="" width="29" height="29">Playground</span>
+    <nav aria-label="Repository">
+      <a href="https://github.com/aryan-mann/side-labs/releases">Releases ↗</a>
+      <a href="https://github.com/aryan-mann/side-labs">GitHub ↗</a>
+    </nav>
+  </header>
+  <main>
+    <div class="hero">
+      <div>
+        <h1>Side Labs</h1>
+        <p>TypeScript libraries for writing, reading and running agents.</p>
+      </div>
+      <img src="./images/layers.svg" alt="" width="450" height="284">
+    </div>
+    <section aria-label="Live demos">
+      <nav class="libraries" aria-label="Choose a demo">
+        <a href="#block-editor" aria-current="page">
+          <svg viewBox="0 0 28 28" aria-hidden="true"><rect x="3" y="4" width="22" height="8" rx="1.5"/><rect x="3" y="16" width="8" height="8" rx="1.5"/><path d="M15 17H25M15 23H22"/></svg>
+          Block Editor
+        </a>
+        <a href="#annotate">
+          <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M15 3H4V25H23V15M8 9H13M8 14H11M11 20 12 16 23 5 26 8 15 19Z"/></svg>
+          Annotate
+        </a>
+        <a href="#meta-harness">
+          <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="5" cy="14" r="3"/><circle cx="22" cy="6" r="3"/><circle cx="22" cy="22" r="3"/><path d="M8 14C16 14 11 6 19 6M8 14C16 14 11 22 19 22"/></svg>
+          Meta Harness
+        </a>
+      </nav>
+      <div class="info">
+        <p id="tip" aria-live="polite">Select text to format it, drag a block or type / on a new line.</p>
+        <div class="links">
+          <a id="guide" href="https://github.com/aryan-mann/side-labs/tree/main/packages/block-editor">Guide ↗</a>
+          <a id="full" href="./block-editor/" target="_blank" rel="noopener">Full demo ↗</a>
+        </div>
+      </div>
+      <div class="stage">
+        <noscript>Enable JavaScript to run the demos, or open the package guides on GitHub.</noscript>
+      </div>
+      <div class="commands">
+        <details>
+          <summary>Run locally</summary>
+          <p>Use Node.js 24 and pnpm 12. Select a command to copy it.</p>
+          <button><code>git clone https://github.com/aryan-mann/side-labs.git</code></button>
+          <button><code>cd side-labs &amp;&amp; pnpm install --frozen-lockfile</code></button>
+          <button><code id="command">pnpm run dev</code></button>
+        </details>
+        <a id="release" href="https://github.com/aryan-mann/side-labs/releases/tag/block-editor-v0.0.1">Download 0.0.1 ↓</a>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <span>Side Labs</span>
+    <a id="licenses" href="./block-editor/licenses.txt">Third-party licenses</a>
+  </footer>
+</body>
+</html>
