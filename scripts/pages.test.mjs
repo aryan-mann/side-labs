@@ -41,7 +41,12 @@ test('playgrounds work below the Pages base, preserve edits and keep all data in
   await page.keyboard.type('Saved edit ')
   await editor.getByText(/Saved edit/).first().waitFor()
   await editor.locator('img').first().waitFor()
-  assert.ok(await editor.locator('img').evaluateAll(images => images.length >= 3 && images.every(image => image.naturalWidth)))
+  // Visibility alone does not guarantee the remote gallery has finished loading.
+  const loaded = await editor.locator('img').evaluateAll(async images => {
+    await Promise.all(images.map(image => image.decode()))
+    return images.filter(image => image.naturalWidth > 0).length
+  })
+  assert.equal(loaded, 3)
 
   await page.locator('[href="#annotate"]').click()
   const reader = page.frameLocator('iframe[name="annotate"]')
