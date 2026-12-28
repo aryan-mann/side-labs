@@ -42,7 +42,7 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "example": "pnpm run build && node examples/counter.mjs",
+    "example": "pnpm run build && node examples/cabin.mjs && node examples/counter.mjs",
     "build:runner": "pnpm run build && node examples/build-runner.mjs",
     "check": "pnpm run build && node examples/build-runner.mjs --browser && tsc --noEmit --strict --module nodenext --target es2022 --jsx react-jsx tests/browser-contract.tsx dist/runner-browser/artifacts.d.ts",
     "test": "node --test tests/contract.test.mjs",

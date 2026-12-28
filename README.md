@@ -30,9 +30,19 @@ Run conversations on Pi Durable with your own storage. Queue a correction during
 
 ## Artifacts
 
-Turn a React component into a small app, like a packing list or a puzzle. Export a self-contained HTML file or run the app inside your own product. The component runs in an isolated worker. Your product decides whether it can save data.
+> **Let your agents communicate with more than just text.**
+>
+> `@side-labs/artifacts` is an app runtime your agents can understand and you can extend. Give it superpowers like key-value storage, a charting library or access to your own APIs. Artifacts automatically generates a guide so agents can discover what’s available and how to use it.
 
-[**Try the counter**](packages/artifacts/README.md#try-the-counter) · [Embed a preview](packages/artifacts/README.md#embed-a-preview) · [Storage options](packages/artifacts/README.md#choose-where-data-lives)
+[![Cabin weekend calculator: adding a fifth guest drops the cost from $240 to $198 each, below the $220 budget.](docs/images/artifacts.gif)](packages/artifacts/README.md#app-code)
+
+The calculator remembers the guest count with one hook. Host the runner on your own infrastructure and switch storage providers without changing the app:
+
+```tsx
+const [guests, save, { loading, saving, error }] = useKV('guests', 4);
+```
+
+[**See the full example**](packages/artifacts/README.md) · [Runtime config](packages/artifacts/README.md#runtime-config) · [Embedding guide](packages/artifacts/docs/embedding.md)
 
 ## Run locally
 
@@ -44,7 +54,7 @@ pnpm run dev                      # Block Editor at http://127.0.0.1:4173
 pnpm run dev:annotate             # Annotate at http://127.0.0.1:4180
 pnpm run demo:meta-harness         # Interactive terminal, no API key needed
 pnpm run demo:meta-harness --demo  # Scripted session
-pnpm --filter @side-labs/artifacts run example  # Open packages/artifacts/dist/counter.html
+pnpm --filter @side-labs/artifacts run example  # Open packages/artifacts/dist/cabin.html
 ```
 
 In the terminal, enter `/ask`, type two follow-ups and try `/send 2`. The second message interrupts the waiting turn. The first stays queued. Try `/retry` to reproduce the disconnect in the recording.
