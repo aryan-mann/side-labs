@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-for (const name of ['annotate', 'block-editor', 'meta-harness']) {
+for (const name of ['annotate', 'artifacts', 'block-editor', 'meta-harness']) {
   test(`${name} packs all public entry points and only distribution files`, () => {
     const cwd = new URL(`../packages/${name}/`, import.meta.url);
     const manifest = JSON.parse(readFileSync(new URL('package.json', cwd), 'utf8'));

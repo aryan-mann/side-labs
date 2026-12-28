@@ -1,0 +1,63 @@
+{
+  "name": "@side-labs/artifacts",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Isolated TSX artifacts, host-granted capabilities, and generated builder contracts",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aryan-mann/side-labs.git",
+    "directory": "packages/artifacts"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "dist/*.js",
+    "dist/*.d.ts",
+    "dist/runner/*.js",
+    "dist/runner/*.d.ts"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./compiler": {
+      "types": "./dist/compile.d.ts",
+      "import": "./dist/compile.js"
+    },
+    "./providers": {
+      "types": "./dist/providers.d.ts",
+      "import": "./dist/providers.js"
+    },
+    "./runner": {
+      "types": "./dist/runner/index.d.ts",
+      "import": "./dist/runner/index.js"
+    },
+    "./bridge": {
+      "types": "./dist/bridge.d.ts",
+      "import": "./dist/bridge.js"
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "example": "pnpm run build && node examples/counter.mjs",
+    "build:runner": "pnpm run build && node examples/build-runner.mjs",
+    "check": "pnpm run build && node examples/build-runner.mjs --browser && tsc --noEmit --strict --module nodenext --target es2022 --jsx react-jsx tests/browser-contract.tsx dist/runner-browser/artifacts.d.ts",
+    "test": "node --test tests/contract.test.mjs",
+    "prepack": "pnpm run check",
+    "test:browser": "node --test tests/runner.test.mjs"
+  },
+  "dependencies": {
+    "esbuild": "0.27.7",
+    "react": "19.2.8",
+    "react-reconciler": "0.33.0",
+    "typescript": "5.9.3",
+    "zod": "4.3.6"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "playwright": "1.65.2"
+  }
+}

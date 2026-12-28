@@ -1,6 +1,6 @@
 [![Side Labs](docs/images/side-labs.svg)](https://aryan-mann.github.io/side-labs/)
 
-Three TypeScript libraries for building document editors, PDF readers and long-running agents. Your app controls storage, permissions and UI.
+Four libraries for building document editors, PDF readers, long-running agents and interactive apps. Your app controls storage, permissions and UI.
 
 [**Open the playground**](https://aryan-mann.github.io/side-labs/) · [Download packages](https://github.com/aryan-mann/side-labs/releases) · [Run locally](#run-locally)
 
@@ -28,6 +28,12 @@ Run conversations on Pi Durable with your own storage. Queue a correction during
 
 [**Try the agent**](https://aryan-mann.github.io/side-labs/#meta-harness) · [Package guide](packages/meta-harness/README.md) · [Storage adapters](packages/meta-harness/README.md#bring-your-own-storage) · [Worker example](packages/meta-harness/examples/cloudflare) · [Download 0.0.1](https://github.com/aryan-mann/side-labs/releases/tag/meta-harness-v0.0.1)
 
+## Artifacts
+
+Turn a React component into a small app, like a packing list or a puzzle. Export a self-contained HTML file or run the app inside your own product. The component runs in an isolated worker. Your product decides whether it can save data.
+
+[**Try the counter**](packages/artifacts/README.md#try-the-counter) · [Embed a preview](packages/artifacts/README.md#embed-a-preview) · [Storage options](packages/artifacts/README.md#choose-where-data-lives)
+
 ## Run locally
 
 Use Node.js 24 and pnpm 12.17.0. From the repository root, install the workspace and choose a demo.
@@ -38,6 +44,7 @@ pnpm run dev                      # Block Editor at http://127.0.0.1:4173
 pnpm run dev:annotate             # Annotate at http://127.0.0.1:4180
 pnpm run demo:meta-harness         # Interactive terminal, no API key needed
 pnpm run demo:meta-harness --demo  # Scripted session
+pnpm --filter @side-labs/artifacts run example  # Open packages/artifacts/dist/counter.html
 ```
 
 In the terminal, enter `/ask`, type two follow-ups and try `/send 2`. The second message interrupts the waiting turn. The first stays queued. Try `/retry` to reproduce the disconnect in the recording.
@@ -51,7 +58,7 @@ shasum -a 256 -c side-labs-block-editor-0.0.1.tgz.sha256
 pnpm add ./side-labs-block-editor-0.0.1.tgz
 ```
 
-Each guide lists the package’s peer dependencies. You can also build an archive with `pnpm run pack:block-editor`, `pnpm run pack:annotate` or `pnpm run pack:meta-harness`. The manifests use `private: true` to prevent registry publication.
+Artifacts is available from source. Build its archive with `pnpm run pack:artifacts` from the repository root. The same pattern works for `pack:block-editor`, `pack:annotate` and `pack:meta-harness`. Each guide lists any peer dependencies. The manifests use `private: true` to prevent registry publication.
 
 [Editor integration](docs/editor-integration.md) · [Design decisions](docs/editor-design.md) · [PDF storage and export](apps/annotate-demo/README.md) · [Local checks, releases and Pages](docs/maintaining.md)
 
