@@ -9,7 +9,7 @@ An ESM library for applications built on Pi Durable. The host picks storage, mod
 Use Node 22.19+ with the four peer packages pinned to 1.5.2 (`@earendil-works/chord`, `pi-ai`, `pi-durable` and `pi-schema`, all under the same scope). The archive contains code and types. The consumer supplies Pi, so its native types and runtime registry remain shared. Install the local archive and its peers together.
 
 ```sh
-pnpm add --save-exact /path/to/side-labs-meta-harness-0.0.1.tgz \
+pnpm add --save-exact /path/to/side-labs-meta-harness-0.0.2.tgz \
   @earendil-works/chord@1.5.2 @earendil-works/pi-ai@1.5.2 \
   @earendil-works/pi-durable@1.5.2 @earendil-works/pi-schema@1.5.2
 ```
@@ -41,9 +41,13 @@ Install `createToolIntent(tools)` first in `extensions`, ahead of policy hooks. 
 const extensions = [createToolIntent(tools), defineExtension({ name: "app", tools })]
 ```
 
-A model calls `lookup({ intent: "Checking Friday’s availability", day: "Friday" })`. Read the display label with `toolIntent(call.arguments)` on the assistant message. Use plain text and keep approval decisions bound to the real operation. Missing or invalid labels produce correctable tool errors. Application argument repair, policy and execution receive `{ day: "Friday" }`. Nested programmatic calls need no label.
+A model calls `lookup({ intent: "Checking Friday’s availability", day: "Friday" })`. Only the model sees `intent` as required. The transcript keeps the original call; argument repair, policy and execution receive `{ day: "Friday" }`. Missing or malformed synthetic labels do not block the operation. Nested calls need no label. Render `toolIntent(call) ?? presentTool(call)` as plain text; never use a label as evidence of permission or success. `toolIntent(call.arguments)` also works.
 
-Use object schemas with a free top-level `intent` property. The plugin makes it optional in Pi's internal validation schema and required on provider requests. It switches grammar-only tools to JSON arguments so they can carry the label. The transcript preserves the original calls for replay.
+Use object schemas with a free top-level `intent` property. If a tool already declares a string `usage`, the extension asks for that field instead. The tool still owns its validation and receives the value unchanged. Override `reuseFields` if `usage` means something else in your catalog. Pass the same options to `toolIntent(call, options)` when customizing fields.
+
+Pi codemode stays raw JavaScript. The model is instructed to include `// @intent: Checking availability` first, after any `// @options:` line. The extension removes that comment before the script reaches policy or execution. Other raw grammars are left alone because their syntax may not allow comments.
+
+The defaults are `createToolIntent(tools, { required: "model-only", reuseFields: ["usage"], preserveGrammar: true })`. To retain the former behavior, use `{ required: "strict", reuseFields: [], preserveGrammar: false }`: unlabeled direct calls get a correctable error and grammar tools use JSON. The options are independent.
 
 ## Bring your own storage
 
@@ -141,7 +145,7 @@ Use `queueOrder` and `amendInbox` inside the native control transaction alongsid
 
 ## Build and verify
 
-Keep `@side-labs/meta-harness` at `0.0.1` until its first release. Identify local builds by the SHA-256 digest of the packed archive.
+Identify local builds by the version in `package.json` and the SHA-256 digest of the packed archive. The download link above points to the published release, which can lag the source.
 
 From the Side Labs root run `pnpm install --frozen-lockfile`, `pnpm run check`, `pnpm test` and `pnpm run pack:meta-harness`. The archive is written to `release/`. For focused library and Worker tests run `pnpm run test:meta-harness`. Test the independent consumer with `node --test tests/meta-harness.test.mjs` after building.
 

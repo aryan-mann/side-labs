@@ -86,7 +86,8 @@ export async function openDemo(write: (...parts: string[]) => void, paint: (code
 	const app = await AgentHarness.open(memoryStorage, {
 		...fixture,
 		settings: { retry: { maxRetries: 1, baseDelayMs: 100 } },
-		extensions: [createToolIntent(catalog), observeHarness(observer), defineExtension({ name: "demo", tools: catalog }), permissions.forTools(catalog)],
+		// /repair deliberately sends a malformed label and retries the rejected call.
+		extensions: [createToolIntent(catalog, { required: "strict" }), observeHarness(observer), defineExtension({ name: "demo", tools: catalog }), permissions.forTools(catalog)],
 		/** Make the approval request observable from the first turn. @param tx Creation. @param record New chat. */
 		async conversationCreated(tx, record) { await tx.doc(ApprovalsDoc, record.id) },
 	})

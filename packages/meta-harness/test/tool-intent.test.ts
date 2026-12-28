@@ -1,11 +1,11 @@
 import { getCurrentTools } from "@earendil-works/pi-ai/utils/transcript"
 import { ToolTask } from "@earendil-works/pi-durable"
-import { obj, str } from "@earendil-works/pi-schema"
+import { obj, opt, str } from "@earendil-works/pi-schema"
 import { expect, it } from "vitest"
 import { AgentHarness, BACKGROUND_CONTEXT as ctx, createToolIntent, defineExtension, defineTool, hook, memoryStorage, toolIntent } from "../src/index.ts"
 import { createTestModels, fauxAssistantMessage as answer, fauxToolCall } from "../src/testing.ts"
 
-it("requires every direct label on the wire, keeps history intact and strips before repair, policy and execution", async () => {
+it.each(["model-only", "strict"] as const)("preserves codemode grammar and isolates labels from repair, policy and execution (%s)", async required => {
 	const repairs: unknown[] = []
 	const policy: unknown[] = []
 	const calls: unknown[] = []
@@ -26,7 +26,7 @@ it("requires every direct label on the wire, keeps history intact and strips bef
 		},
 	})
 	const script = defineTool({
-		name: "script",
+		name: "codemode",
 		description: "Script",
 		parameters: obj({ code: str() }),
 		constrainedSampling: { type: "grammar", variants: { openai_lark: "start: /.+/" } },
@@ -40,7 +40,7 @@ it("requires every direct label on the wire, keeps history intact and strips bef
 	const fixture = createTestModels([
 		({ messages }) => {
 			declarations.push(getCurrentTools(messages))
-			return answer([fauxToolCall("lookup", { intent: "Checking Friday", day: "Friday" }), fauxToolCall("script", { intent: "Checking the weekend", code: "check()" })], {
+			return answer([fauxToolCall("lookup", { intent: "Checking Friday", day: "Friday" }), fauxToolCall("codemode", { code: '// @options: {"timeout_ms": 5000}\n// @intent: Checking the weekend\ncheck()' })], {
 				stopReason: "toolUse",
 			})
 		},
@@ -52,7 +52,7 @@ it("requires every direct label on the wire, keeps history intact and strips bef
 	const app = await AgentHarness.open(memoryStorage, {
 		...fixture,
 		extensions: [
-			createToolIntent(tools),
+			createToolIntent(tools, { required }),
 			defineExtension({
 				name: "tests",
 				tools,
@@ -74,23 +74,25 @@ it("requires every direct label on the wire, keeps history intact and strips bef
 		expect(declarations[0]).toEqual(declarations[1])
 		expect(declarations[0]).toMatchObject([
 			{ name: "lookup", parameters: { required: ["intent", "day"], properties: { intent: { type: "string" } } } },
-			{ name: "script", parameters: { required: ["intent", "code"] } },
+			{ name: "codemode", parameters: { required: ["code"] }, constrainedSampling: { type: "grammar" }, description: expect.stringContaining("// @intent:") },
 		])
-		expect(JSON.stringify(declarations)).not.toContain("openai_lark")
+		expect(JSON.stringify(declarations)).toContain("openai_lark")
 		expect(lookup.parameters.properties).not.toHaveProperty("intent")
 		expect(calls).toHaveLength(2)
 		expect(calls).toEqual(expect.arrayContaining([{ day: "Friday" }, { day: "Saturday" }]))
 		expect(repairs).toEqual(calls)
 		expect(policy).toHaveLength(3)
 		expect(JSON.stringify(policy)).not.toContain("intent")
+		expect(policy).toContainEqual({ code: '// @options: {"timeout_ms": 5000}\n\ncheck()' })
 		const history = await chat.raw.context(ctx)
-		expect(JSON.stringify(history.messages)).toContain("Checking Friday")
+		const labels = history.messages.flatMap(m => m.role === "assistant" ? m.content.flatMap(part => part.type === "toolCall" ? [toolIntent(part)] : []) : [])
+		expect(labels).toEqual(["Checking Friday", "Checking the weekend"])
 	} finally {
 		await app.close()
 	}
 })
 
-it("returns repairable errors without dispatching invalid calls, including values Pi could coerce", async () => {
+it.each(["model-only", "strict"] as const)("handles missing or malformed labels before scalar coercion (%s)", async required => {
 	const executed: unknown[] = []
 	const tool = defineTool({
 		name: "send",
@@ -112,21 +114,52 @@ it("returns repairable errors without dispatching invalid calls, including value
 		answer(fauxToolCall("send", { intent: "Sending the update", body }), { stopReason: "toolUse" }),
 		answer("done"),
 	])
-	const app = await AgentHarness.open(memoryStorage, { ...fixture, extensions: [createToolIntent([tool]), defineExtension({ name: "app", tools: [tool] })] })
+	const app = await AgentHarness.open(memoryStorage, { ...fixture, extensions: [createToolIntent([tool], { required }), defineExtension({ name: "app", tools: [tool] })] })
 	try {
 		const chat = await app.root()
 		await (await chat.send("send", "send")).wait(ctx)
 		const errors = (await chat.raw.context(ctx)).messages.filter((m) => m.role === "toolResult" && m.isError)
-		expect(errors).toHaveLength(invalid.length)
+		expect(errors).toHaveLength(required === "strict" ? invalid.length : 0)
 		for (const error of errors) expect(JSON.stringify(error)).toContain("intent")
-		expect(executed).toEqual([{ body }])
+		expect(executed).toEqual(Array(required === "strict" ? 1 : invalid.length + 1).fill({ body }))
 	} finally {
 		await app.close()
 	}
 })
 
+it("reuses an optional usage field without changing its contract or adding intent", async () => {
+	const executed: unknown[] = []
+	const tool = defineTool({
+		name: "lookup", description: "Lookup", parameters: obj({ day: str(), usage: opt(str({ description: "Existing label" })) }),
+		async execute(args) { executed.push(args); return {} },
+	})
+	const inputs: Record<string, string>[] = [{ day: "Friday", usage: "Check Friday" }, { day: "Saturday" }]
+	const declarations: unknown[] = []
+	const fixture = createTestModels([
+		({ messages }) => {
+			declarations.push(...getCurrentTools(messages))
+			return answer(inputs.map(args => fauxToolCall("lookup", args)), { stopReason: "toolUse" })
+		},
+		answer("done"),
+	])
+	const app = await AgentHarness.open(memoryStorage, { ...fixture, extensions: [createToolIntent([tool]), defineExtension({ name: "app", tools: [tool] })] })
+	try {
+		const chat = await app.root()
+		await (await chat.send("check", "check")).wait(ctx)
+		expect(declarations).toMatchObject([{ parameters: { required: ["usage", "day"], properties: { usage: { description: "Existing label" } } } }])
+		expect(declarations[0]).not.toHaveProperty("parameters.properties.intent")
+		expect(tool.parameters.required).toEqual(["day"])
+		expect(executed).toEqual(inputs)
+		expect(toolIntent(inputs[0])).toBe("Check Friday")
+		expect(toolIntent(inputs[1])).toBeUndefined()
+	} finally { await app.close() }
+})
+
 it("rejects collisions and bounds plain activity labels", () => {
 	expect(() => createToolIntent([{ name: "read", description: "read", parameters: obj({ intent: str() }), execute: async () => ({}) }])).toThrow(/intent/)
 	expect(toolIntent({ intent: "  Checking dates  " })).toBe("Checking dates")
+	expect(toolIntent({ caption: "Review dates" }, { reuseFields: ["caption"] })).toBe("Review dates")
+	expect(toolIntent({ code: "text(1)\n// @intent: Too late" })).toBeUndefined()
+	expect(toolIntent(fauxToolCall("other", { code: "// @intent: Not codemode" }))).toBeUndefined()
 	expect(toolIntent({ intent: "Spoof\u202eaction" })).toBeUndefined()
 })
