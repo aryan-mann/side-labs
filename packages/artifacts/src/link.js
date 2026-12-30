@@ -29,6 +29,17 @@ export function methodType(key, method) {
 }
 export function generateTypes(config) {
   const modules = {
+    options: `type RangeSpec = { value: number; min?: number; max?: number; step?: number };
+type Primitive = string | boolean | number;
+type OptionValue<V> = V extends readonly string[] ? V[number]
+  : V extends string ? string : V extends boolean ? boolean : number;
+type Schema<T> = { [K in keyof T]: T[K] | (T[K] extends number ? RangeSpec : T[K] extends string ? readonly T[K][] : never) };
+export function useOptions<T extends { [K in keyof T]: Primitive } = never>(
+  schema: [T] extends [never] ? never : Schema<T>
+): T;
+export function useOptions<const S extends Record<string, Primitive | RangeSpec | readonly string[]>>(
+  schema: S
+): { -readonly [K in keyof S]: OptionValue<S[K]> };`,
     theme: `export const theme: Readonly<{accent:string; background:string; ink:string}>;\nexport function useTheme():typeof theme;`,
     ui: `import type {ComponentType, ButtonHTMLAttributes, HTMLAttributes, InputHTMLAttributes} from 'react';
 export const Button: ComponentType<ButtonHTMLAttributes<HTMLButtonElement>>;

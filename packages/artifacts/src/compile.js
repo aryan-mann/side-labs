@@ -8,6 +8,7 @@ export function compile(source, config, access = {}) {
     'react',
     '@artifact/sdk',
     '@artifacts/theme',
+    '@artifacts/options',
     '@artifacts/ui',
     ...config.libraries.map((l) => l.name),
   ]);
@@ -42,6 +43,7 @@ export function compile(source, config, access = {}) {
           '@artifact/browser': ['storage', 'useBrowserStorage', 'browser', 'useBrowser'],
           identity: ['identity', 'useIdentity'],
           theme: ['theme', 'useTheme'],
+          options: ['useOptions'],
           ui: ['Button', 'Card', 'Input'],
         };
         const methods = [...(builtins[name] ?? access.methods?.[name] ?? [])];

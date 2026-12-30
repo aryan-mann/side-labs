@@ -27,6 +27,7 @@ Only use the static imports listed for this target. No dynamic imports, DOM, coo
     `This is a restricted React renderer, not React DOM. Unsupported elements stop rendering. Avoid refs. Up to 500 nodes, 24 levels deep.\n
 - Elements: ${[...tags].join(', ')}.
 - String props: ${[...stringProps].join(', ')}. Boolean props: ${[...boolProps].join(', ')}.
+- For inspection, mark a target with data-designId (128 characters) or data-designTitle (200), also spelled data-design-id and data-design-title. The nearest marked ancestor wins; otherwise the smallest hit wins. These are labels, not DOM attributes.
 - Inputs: ${[...inputTypes].join(', ')}. Use value and onChange for controlled inputs. Set button type="submit" explicitly for forms, which are simulated.
 - Events: ${events.map((k) => 'on' + k[0].toUpperCase() + k.slice(1)).join(', ')}. Read event.target.value or event.target.checked.
 - Inline style keys: ${[...styleProps].join(', ')}. No URLs.
@@ -35,7 +36,7 @@ Only use the static imports listed for this target. No dynamic imports, DOM, coo
   chapter(
     'libraries',
     'Available libraries',
-    `React, @artifacts/theme and @artifacts/ui are built in. Other @artifacts/* modules require grants. @artifact/sdk is a compatibility alias for legacy apps. Use static imports by exact name. All extras are bundled inside the isolated worker; do not load scripts.\n\n${config.libraries.map((l) => `- ${l.name} @ ${l.version} (${l.type}) — ${l.description || 'No extra usage notes.'}`).join('\n') || 'No extra libraries are installed.'}`,
+    `React, @artifacts/theme, @artifacts/options and @artifacts/ui are built in. Other @artifacts/* modules require grants. @artifact/sdk is a compatibility alias for legacy apps. Use static imports by exact name. All extras are bundled inside the isolated worker; do not load scripts.\n\n${config.libraries.map((l) => `- ${l.name} @ ${l.version} (${l.type}) — ${l.description || 'No extra usage notes.'}`).join('\n') || 'No extra libraries are installed.'}`,
   );
   chapter(
     'access',
@@ -49,6 +50,24 @@ A user opening a different artifact or environment gets a separate scope. A pers
     'components',
     'UI kit',
     `Use named imports from @artifacts/ui: Card, Button and Input. These use the restricted renderer, not DOM refs. useTheme() and theme from @artifacts/theme provide ink, background and accent tokens.`,
+  );
+  chapter(
+    'options',
+    'Configurable components',
+    `Use one named useOptions hook in the root component. It needs no grant. The host can supply props and replace option values while React state stays live. Use plain defaults, six-digit hex colors, numeric bounds with an optional positive step, or a list of strings (first is the default).
+
+\`\`\`tsx
+import { useOptions } from '@artifacts/options';
+export default function Notes() {
+  const { title, show, accent, size, variant } = useOptions({
+    title: 'Notes', show: true, accent: '#FFCC66',
+    size: { value: 48, min: 20, max: 90, step: 1 }, variant: ['Quiet', 'Bright'],
+  });
+  return show ? <h1 style={{ color: accent, fontSize: size }}>{title} · {variant}</h1> : null;
+}
+\`\`\`
+
+TypeScript infers the current values (including the union of inline choices), or specify the result shape: \`useOptions<{ title: string }>({ title: 'Notes' })\`. Keep schemas stable. Options and props are visible data, never secrets or grants.`,
   );
   chapter(
     'limitations',

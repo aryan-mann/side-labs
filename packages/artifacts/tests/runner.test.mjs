@@ -471,3 +471,206 @@ test('browser: rejects invalid or oversized data and rolls back the 33rd key wit
   assert.equal(await run(localMemo), 'ready');
   await inner.getByText('Storage request failed.').waitFor();
 });
+
+const configurable = `import { useOptions } from '@artifacts/options';
+import { useState } from 'react';
+export function Card({label='fallback', extra='-'}) {
+  const [count, set] = useState(0);
+  const {title, show, size, accent, variant} = useOptions({
+    title: 'Notes', show: true, accent: '#FFCC66',
+    size: { value: 48, min: 20, max: 90, step: 1 }, variant: ['Quiet', 'Bright'],
+  });
+  const text = [label, extra, title, show, size, accent, variant, count].join('|');
+  return <button id="fictional-id" style={{ width: 320, height: 100 }} onClick={() => set(count+1)}>{text}</button>;
+}`;
+
+test('named root and hook: snapshot inputs, replace before and after startup without resetting state', async (t) => {
+  const { page, inner } = await shell(t);
+  await page.evaluate((source) => {
+    window.schemas = [];
+    window.options = {
+      component: 'Card', props: { label: 'old' }, values: { title: 'old' },
+      onOptions: (defs) => schemas.push(defs),
+    };
+    start(source);
+    const props = { label: 'New', extra: 'kept' };
+    session.setProps(props);
+    props.label = 'mutated';
+    session.setValues({ title: 'List', show: false, size: 60, accent: '#00ccff', variant: 'Bright' });
+  }, configurable);
+  await page.waitForFunction(() => events.length > 0);
+  assert.deepEqual(await page.evaluate(() => events), ['ready']);
+  const button = inner.getByRole('button');
+  assert.equal(await button.textContent(), 'New|kept|List|false|60|#00ccff|Bright|0');
+  await button.click();
+  await inner.getByText('New|kept|List|false|60|#00ccff|Bright|1').waitFor();
+  await page.evaluate(() => session.setProps({ label: 'Changed' }));
+  await inner.getByText('Changed|-|List|false|60|#00ccff|Bright|1').waitFor();
+  await page.evaluate(() => session.setValues({ title: 'Final', size: -9, variant: 'Unknown', stale: 1 }));
+  await inner.getByText('Changed|-|Final|true|48|#FFCC66|Quiet|1').waitFor();
+  await page.evaluate(() => { session.setProps({}); session.setValues({}); });
+  await inner.getByText('fallback|-|Notes|true|48|#FFCC66|Quiet|1').waitFor();
+  assert.deepEqual(await page.evaluate(() => schemas), [{
+    title: { type: 'text', value: 'Notes' }, show: { type: 'boolean', value: true },
+    accent: { type: 'color', value: '#FFCC66' }, size: { type: 'range', value: 48, min: 20, max: 90, step: 1 },
+    variant: { type: 'select', value: 'Quiet', options: ['Quiet', 'Bright'] },
+  }]);
+});
+
+test('trusted frame picks only rendered nodes in CSS pixels and highlights without intercepting clicks', async (t) => {
+  const { page, run, inner } = await shell(t, await buildRunner({ edgeToEdge: true }));
+  await page.evaluate(() => {
+    window.hits = [];
+    window.options = { component: 'Card', onInspect: (hit) => hits.push(hit) };
+  });
+  assert.equal(await run(configurable), 'ready');
+  const button = inner.getByRole('button');
+  await page.evaluate(() => {
+    window.postMessage({ type: 'inspect', hit: { id: 99 } }, location.origin);
+    session.inspectAt(50, 50);
+    session.inspectAt(350, 50);
+    session.inspectAt(-10, -10);
+  });
+  await page.waitForFunction(() => hits.length >= 3);
+  const hits = await page.evaluate(() => window.hits);
+  const id = hits[0].id;
+  assert.ok(Number.isSafeInteger(id));
+  assert.deepEqual(hits, [{ id, tag: 'button', elementId: 'fictional-id', text: await button.textContent(), x: 0, y: 0, width: 320, height: 100 }, null, null]);
+  await page.evaluate((id) => session.highlight(id), id);
+  await inner.locator('button[data-artifact-highlight]').waitFor();
+  assert.equal(await button.evaluate((e) => getComputedStyle(e).outlineStyle), 'solid');
+  await button.click();
+  await inner.getByText(/Quiet\|1/).waitFor();
+  await page.evaluate(() => session.highlight(null));
+  await inner.locator('[data-artifact-highlight]').waitFor({ state: 'detached' });
+  await page.evaluate(() => {
+    session.dispose();
+    session.inspectAt(10, 10);
+    session.setProps({});
+    session.setValues({});
+    session.highlight(1);
+  });
+  assert.equal(await page.locator('iframe').count(), 0);
+  assert.deepEqual(await page.evaluate(() => window.hits), hits);
+});
+
+test('invalid options, reserved props and inherited exports cannot become control or grant messages', async (t) => {
+  const { page, run, inner } = await shell(t);
+  await page.evaluate(() => {
+    window.options = { component: 'toString' };
+  });
+  assert.match(await run(configurable), /Expected an exported function/);
+  await page.evaluate(() => {
+    window.options = { props: { browserStorage: true, storage: true }, values: { kv: true } };
+  });
+  assert.match(await run(memo), /Missing grant/);
+  const bad = `import { useOptions } from '@artifacts/options';
+    export default function Bad(){useOptions({['__proto__']:true});return <p>bad</p>}`;
+  assert.match(await run(bad), /reserved preview field/);
+  assert.equal(await run(sample), 'ready');
+  await assert.rejects(page.evaluate(() => session.setProps({ key: 1 })), /reserved/);
+  await assert.rejects(page.evaluate(() => session.setValues({ n: Infinity })), /finite/);
+  await assert.rejects(page.evaluate(() => session.setValues({ n: { grants: true } })), /finite/);
+  await assert.rejects(page.evaluate(() => session.inspectAt(NaN, 0)), /finite/);
+  await assert.rejects(page.evaluate(() => session.highlight('button')), /node ID/);
+  await inner.getByText('Count: 0').click();
+  await inner.getByText('Count: 1').waitFor();
+});
+
+test('reports committed defaults when props change, but never forwards malformed worker metadata', async (t) => {
+  const { page, run, inner } = await shell(t);
+  await page.evaluate(() => {
+    window.schemas = [];
+    window.options = { onOptions: (defs) => schemas.push(defs) };
+  });
+  const source = `import { useOptions } from '@artifacts/options';
+    export default function Heading({title='First'}) {
+      const options = useOptions({title});
+      return <p>{options.title}</p>;
+    }`;
+  assert.equal(await run(source), 'ready');
+  await page.evaluate(() => session.setProps({ title: 'Second' }));
+  await inner.getByText('Second').waitFor();
+  await page.waitForFunction(() => schemas.length === 2);
+  // A worker can change its data between calling the hook and sending a paint.
+  const invalid = source.replace('useOptions({title});',
+    `useOptions(input); input.title = { extra: 'bad' };`).replace('const options', 'const input = {title}; const options');
+  assert.match(await run(invalid), /could not render/);
+  assert.deepEqual(await page.evaluate(() => schemas.map((s) => s.title.value)), ['First', 'Second']);
+});
+
+test('inspection selects the nearest marked target, not sibling text or arbitrary attributes', async (t) => {
+  const { page, run, inner } = await shell(t);
+  await page.evaluate(() => {
+    window.hits = [];
+    document.querySelector('main').style.height = '500px';
+    window.options = { onInspect: (hit) => hits.push(hit) };
+  });
+  const source = `export default function App({plain=false}) {
+    return <div>
+      <section data-design-id="group" data-design-title="Group">
+        <button id="save" data-designId={plain ? undefined : 'save-note'}
+          data-designTitle={plain ? undefined : 'Save note'} data-unrelated="ignored">
+          <span>Save</span><small>Shortcut: S</small>
+        </button>
+        <p data-design-title="Info"><em>More</em></p>
+      </section>
+      <button id="abc">Cancel</button>
+      <button id={'x'.repeat(180)} data-design-id={'y'.repeat(180)} data-design-title={'z'.repeat(220)}>Long</button>
+      <div style={{padding:10}}><span>Left</span><span>Right</span></div>
+      <button data-designId={42} data-designTitle={true} data-design-other="no">Ignored</button>
+      <button>{plain ? 'Switched' : 'Before'}</button>
+    </div>;
+  }`;
+  assert.equal(await run(source), 'ready');
+  async function pick(locator, padding = false) {
+    const point = await locator.evaluate((element, padding) => {
+      const { x, y, width, height } = element.getBoundingClientRect();
+      return [x + (padding ? 2 : width / 2), y + (padding ? 2 : height / 2)];
+    }, padding);
+    const prev = await page.evaluate(([x, y]) => {
+      session.inspectAt(x, y);
+      return hits.length;
+    }, point);
+    await page.waitForFunction((prev) => hits.length > prev, prev);
+    return page.evaluate(() => hits.at(-1));
+  }
+  const save = inner.getByText('Save', { exact: true });
+  const button = inner.locator('#save');
+  const hit = await pick(save);
+  assert.equal(hit.tag, 'button');
+  assert.equal(hit.text, 'Save');
+  assert.equal(hit.designId, 'save-note');
+  assert.equal(hit.designTitle, 'Save note');
+  assert.equal(hit.elementId, 'save');
+  assert.equal(hit.width, await button.evaluate((e) => e.getBoundingClientRect().width));
+  await page.evaluate((id) => session.highlight(id), hit.id);
+  await inner.locator('#save[data-artifact-highlight]').waitFor();
+  assert.deepEqual(await button.evaluate((e) => e.getAttributeNames().filter((k) =>
+    k.startsWith('data-') && k !== 'data-artifact-highlight')), []);
+  const info = await pick(inner.getByText('More'));
+  assert.equal(info.tag, 'p');
+  assert.equal(info.designTitle, 'Info');
+  assert.ok(!('designId' in info));
+  const fallback = await pick(inner.getByText('Cancel'));
+  assert.equal(fallback.tag, 'button');
+  assert.equal(fallback.elementId, 'abc');
+  assert.equal(fallback.text, 'Cancel');
+  const long = await pick(inner.getByText('Long'));
+  assert.equal(long.elementId, 'x'.repeat(128));
+  assert.equal(long.designId, 'y'.repeat(128));
+  assert.equal(long.designTitle, 'z'.repeat(200));
+  const gap = await pick(inner.getByText('Left').locator('..'), true);
+  assert.equal(gap.tag, 'div');
+  assert.equal(gap.text, '');
+  const ignored = await pick(inner.getByText('Ignored'));
+  for (const field of ['designId', 'designTitle', 'elementId']) assert.ok(!(field in ignored));
+  await page.evaluate(() => session.setProps({ plain: true }));
+  await inner.getByText('Switched').waitFor();
+  const changed = await pick(save);
+  assert.equal(changed.tag, 'section');
+  assert.equal(changed.designId, 'group');
+  assert.equal(changed.designTitle, 'Group');
+  assert.equal(changed.text, 'Save');
+  assert.ok(!('elementId' in changed));
+});

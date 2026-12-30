@@ -123,7 +123,7 @@ export async function buildRuntime(config, { root, libraries, loadCdn, css }) {
   const inner = [...restrictions, `script-src '${frameHash}'`, 'worker-src blob:'].join('; ');
   const theme = config.theme;
   check(typeof css === 'string' && !/<\/style/i.test(css), 'Expected trusted frame CSS.');
-  const frameHTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${inner}"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Artifact</title><style>body{margin:0;font:16px system-ui;color:${theme.ink};background:${theme.background};accent-color:${theme.accent}}[hidden]{display:none!important}${css}</style></head><body><div id="surface"></div><script>${frame}</script></body></html>`;
+  const frameHTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${inner}"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Artifact</title><style>body{margin:0;font:16px system-ui;color:${theme.ink};background:${theme.background};accent-color:${theme.accent}}[hidden]{display:none!important}[data-artifact-highlight]{outline:2px solid #2563eb;outline-offset:-2px}${css}</style></head><body><div id="surface"></div><script>${frame}</script></body></html>`;
   const source = await bundle(
     'client.js',
     { 'runtime:client': `export const frameHTML = ${js(frameHTML)};export const config = ${js(config)};` },

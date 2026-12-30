@@ -8,6 +8,11 @@ export const stringProps = new Set(
     ' ',
   ),
 );
+// Inspection-only fields; never add these to the DOM attribute allowlist.
+export const inspectionProps = {
+  designId: { names: ['data-designId', 'data-design-id'], limit: 128 },
+  designTitle: { names: ['data-designTitle', 'data-design-title'], limit: 200 },
+};
 export const boolProps = new Set('disabled checked readOnly required'.split(' '));
 export const inputTypes = new Set(['text', 'checkbox', 'radio', 'number']);
 export const buttonTypes = new Set(['button', 'submit', 'reset']);

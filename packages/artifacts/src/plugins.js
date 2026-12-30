@@ -3,7 +3,7 @@ import { check, freeze, record, token } from './contract.js';
 
 // Never serialize handlers, their closures, credentials, or the binding objects.
 const implementations = new WeakMap();
-const core = new Set(['identity', 'theme', 'ui', 'kv', 'sdk']);
+const core = new Set(['identity', 'theme', 'options', 'ui', 'kv', 'sdk']);
 const reserved = new Set(
   'then default constructor prototype __proto__ import export return function var const let class new this delete await yield void in instanceof static super async interface extends enum debugger from if else for while switch break continue throw try catch finally case do with true false null'.split(
     ' ',

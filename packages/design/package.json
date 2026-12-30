@@ -1,0 +1,30 @@
+{
+  "name": "@side-labs/design",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Single-file option and artboard editor for isolated Side Labs components",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "files": ["dist", "examples/*.artifact.tsx"],
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+    "./document": { "types": "./dist/document.d.ts", "import": "./dist/document.js" },
+    "./editor.css": "./dist/browser/editor.css"
+  },
+  "scripts": {
+    "build": "tsc && node scripts/build.mjs",
+    "check": "tsc --noEmit",
+    "test": "node --test tests/document.test.mjs",
+    "test:browser": "node --test tests/editor.test.mjs"
+  },
+  "dependencies": { "@side-labs/artifacts": "workspace:*", "typescript": "5.9.3" },
+  "peerDependencies": { "react": "^19.0.0", "react-dom": "^19.0.0" },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "0.27.7",
+    "playwright": "1.65.2",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  }
+}

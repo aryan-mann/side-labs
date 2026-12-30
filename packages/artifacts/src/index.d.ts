@@ -1,3 +1,4 @@
+import type { PreviewControls, PreviewSession } from './preview.js';
 import type { Extension, CloudKV, Handler } from './providers.js';
 export * from './providers.js';
 export interface Principal {
@@ -83,7 +84,7 @@ export type KVRequest =
   | { method: 'set'; key: string; json: string };
 export type KVResult = { found: true; json: string } | { found: false; json: null } | null;
 export type KVHandler = (request: KVRequest, signal: AbortSignal) => Promise<KVResult>;
-export interface MountOptions {
+export interface MountOptions extends PreviewControls {
   artifactId: string;
   environment: string;
   title?: string;
@@ -112,7 +113,7 @@ export interface MountOptions {
 /** Shape of the ESM returned by serveBundle(), not a Node-side execution API. */
 export interface BrowserRuntime {
   readonly contract: Contract;
-  mount(target: HTMLElement, pkg: Package, options: MountOptions): { dispose(): void };
+  mount(target: HTMLElement, pkg: Package, options: MountOptions): PreviewSession;
 }
 export interface Runtime {
   readonly config: Contract;

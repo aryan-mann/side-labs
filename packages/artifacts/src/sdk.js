@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 
 // This module is compiled into the isolated worker only. The worker never sees
 // a provider, endpoint, private handler, or host-controlled scope identifier.
-export function createSDK(config, rpc) {
+export function createSDK(config, rpc, useOptions) {
   const identity = () => rpc('identity');
   /** Bind JSON methods to a fixed RPC family. @param prefix - Host-checked capability. */
   function store(prefix) {
@@ -118,6 +118,7 @@ export function createSDK(config, rpc) {
   });
   const sdk = {
     '@artifact/sdk': legacy,
+    '@artifacts/options': Object.freeze({ useOptions }),
     '@artifacts/theme': { theme, useTheme: () => theme },
     '@artifacts/ui': { Button, Card, Input },
   };

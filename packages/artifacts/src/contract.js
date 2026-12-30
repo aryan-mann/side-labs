@@ -112,7 +112,7 @@ export function validateConfig(config) {
     }
     if (p?.kind === 'kv') return LocalDBKeyValueStorage(p);
     if (p?.kind === 'extension') {
-      check(token(p.name) && record(p.methods) && typeof p.version === 'string', 'Invalid extension.');
+      check(token(p.name) && p.name !== 'options' && record(p.methods) && typeof p.version === 'string', 'Invalid extension.');
       return {
         kind: 'extension',
         name: p.name,

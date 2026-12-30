@@ -55,7 +55,9 @@ export function openPreview(source) {
 
 Call `const close = openPreview(source)` in a visible tab. Call `close()` on pane close, navigation or account change. Hiding the tab stops the preview. Start a new run when returning.
 
-Default-export a function. Keep TSX under 32,768 UTF-16 code units. Use named imports from `react`, `@artifacts/ui` and `@artifacts/theme`. These resolve inside the runner. The restricted renderer doesn't support arbitrary HTML, DOM APIs or npm imports.
+Default-export a function unless the host selects a named export. Keep TSX under 32,768 UTF-16 code units. Use named imports from `react`, `@artifacts/options`, `@artifacts/ui` and `@artifacts/theme`. These resolve inside the runner. The restricted renderer doesn't support arbitrary HTML, DOM APIs or npm imports.
+
+To select a named export, adjust props and options without remounting, or inspect rendered elements, see [Configure a running preview](options.md).
 
 ## Choose where data lives
 

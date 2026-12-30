@@ -1,6 +1,6 @@
 [![Side Labs](docs/images/side-labs.svg)](https://aryan-mann.github.io/side-labs/)
 
-Four libraries for building document editors, PDF readers, long-running agents and interactive apps. Your app controls storage, permissions and UI.
+Five libraries for building document editors, PDF readers, long-running agents, interactive apps and design canvases. Your app controls storage, permissions and UI.
 
 [**Open the playground**](https://aryan-mann.github.io/side-labs/) · [Download packages](https://github.com/aryan-mann/side-labs/releases) · [Run locally](#run-locally)
 
@@ -43,6 +43,12 @@ const [guests, save, { loading, saving, error }] = useKV('guests', 4);
 ```
 
 [**See the full example**](packages/artifacts/README.md) · [Runtime config](packages/artifacts/README.md#runtime-config) · [Embedding guide](packages/artifacts/docs/embedding.md)
+
+## Design
+
+Render a single `.artifact.tsx` file as a configurable preview or a canvas with multiple pages of interactive artboards. Name exported components in a static `setup` object. Change shared settings, tweak one board, move it, or pick an element for a comment. The editor returns the revised TSX to the host; it never needs a project folder.
+
+[**Brainhome example**](packages/design/examples/Brainhome.artifact.tsx) · [Editor and embedding guide](packages/design/README.md) · [Options and inspection](packages/artifacts/docs/options.md)
 
 ## Run locally
 

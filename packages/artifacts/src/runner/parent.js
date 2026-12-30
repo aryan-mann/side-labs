@@ -1,3 +1,4 @@
+import { previewControls } from '../preview.js';
 import { browserStore } from './browser-store.js';
 import { bindHostKV } from '../host-kv.js';
 
@@ -5,7 +6,9 @@ import { bindHostKV } from '../host-kv.js';
 const runner = new URL('./runner.html', import.meta.url);
 const sessions = new WeakMap();
 
-export function runPreview(container, { source, onReady, onError, onStop, browserKey, kv, globalKeys = [] }) {
+export function runPreview(container, options) {
+  let { source } = options;
+  const { onReady, onError, onStop, onOptions, onInspect, browserKey, kv, globalKeys = [] } = options;
   if (!(container instanceof HTMLElement) || !container.isConnected)
     throw new Error('Attach the preview container first.');
   if (runner.origin !== location.origin || !['http:', 'https:'].includes(runner.protocol))
@@ -22,6 +25,11 @@ export function runPreview(container, { source, onReady, onError, onStop, browse
       ? null
       : bindHostKV(kv, globalKeys);
   const keys = storage ? [...globalKeys] : [];
+  const { initial, controls } = previewControls(options, (message) => {
+    if (phase === 'closed') return;
+    if (phase !== 'ready' && message.type === 'inspect') return onInspect?.(null);
+    if (phase === 'running' || phase === 'ready') port1.postMessage({ id, ...message });
+  });
   const controller = new AbortController();
   sessions.get(container)?.dispose();
   const id =
@@ -96,14 +104,15 @@ export function runPreview(container, { source, onReady, onError, onStop, browse
     if (phase === 'closed' || data?.id !== id) return;
     if (phase === 'connecting' && data.type === 'connected') {
       phase = 'running';
-      port1.postMessage(
-        browser
-          ? { id, source, browserStorage: true }
-          : storage
-            ? { id, source, globalKeys: keys }
-            : { id, source },
-      );
+      port1.postMessage({
+        id, source, preview: initial,
+        ...(browser ? { browserStorage: true } : storage ? { globalKeys: keys } : {}),
+      });
       source = '';
+    } else if (data.type === 'options') {
+      onOptions?.(data.definitions);
+    } else if (data.type === 'inspect' && phase === 'ready') {
+      onInspect?.(data.hit);
     } else if (data.type === 'storage') {
       void serve(data.request, ports[0]);
     } else if (phase === 'running' && data.type === 'ready') {
@@ -114,7 +123,7 @@ export function runPreview(container, { source, onReady, onError, onStop, browse
       fail(data.message.slice(0, 500));
     }
   };
-  const session = Object.freeze({ dispose });
+  const session = Object.freeze({ dispose, ...controls });
   sessions.set(container, session);
   window.addEventListener('pagehide', stop);
   document.addEventListener('visibilitychange', visibility);

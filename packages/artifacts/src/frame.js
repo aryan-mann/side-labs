@@ -1,7 +1,9 @@
+import { normalizeOptions } from './options.js';
 import workerCode from 'embedded:worker';
 import {
   tags,
   stringProps,
+  inspectionProps,
   boolProps,
   inputTypes,
   buttonTypes,
@@ -45,7 +47,8 @@ window.addEventListener('message', (event) => {
   let port;
   let timer;
   let paintTimer;
-  let pendingTree;
+  let pendingPaint;
+  let previousOptions;
   let failed = false;
   const fail = (message) => {
     if (failed) return;
@@ -70,7 +73,8 @@ window.addEventListener('message', (event) => {
   });
   const channel = new MessageChannel();
   port = channel.port1;
-  worker.postMessage('start', [channel.port2]);
+  const { component, props, values } = event.data;
+  worker.postMessage({ type: 'start', component, props, values }, [channel.port2]);
   let lastPong = Date.now();
   timer = setInterval(() => {
     const now = Date.now();
@@ -83,6 +87,33 @@ window.addEventListener('message', (event) => {
   let previousTick = lastPong;
   let nodes = new Map();
   let firstPaint = true;
+  const elementIds = new WeakMap();
+  let highlighted;
+  function highlight(id) {
+    const instance = nodes.get(id);
+    if (highlighted) Element.prototype.removeAttribute.call(highlighted, 'data-artifact-highlight');
+    highlighted = instance?.tag ? instance.element : null;
+    if (highlighted) Element.prototype.setAttribute.call(highlighted, 'data-artifact-highlight', '');
+  }
+  // Only the frame sees the DOM. Resolve against the validated, current tree,
+  // not author-supplied id attributes or messages from the program.
+  function inspect(x, y) {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+    const element = document.elementFromPoint(x, y);
+    const leaf = nodes.get(elementIds.get(element));
+    if (!leaf?.tag || leaf.element !== element) return null;
+    const id = leaf.inspectId;
+    const target = nodes.get(id);
+    const rect = Element.prototype.getBoundingClientRect.call(target.element);
+    const { designId, designTitle, id: elementId } = target.props;
+    return {
+      id, tag: target.tag, text: leaf.text,
+      ...(designId ? { designId } : {}),
+      ...(designTitle ? { designTitle } : {}),
+      ...(elementId ? { elementId: elementId.slice(0, 128) } : {}),
+      x: rect.x, y: rect.y, width: rect.width, height: rect.height,
+    };
+  }
   const action = (id, type, element) =>
     port.postMessage({
       type: 'event',
@@ -102,7 +133,9 @@ window.addEventListener('message', (event) => {
 
   // Worker data is never interpreted as HTML, script, URLs, or arbitrary attributes.
   // Validate the whole tree before touching the existing DOM.
-  function paint(tree) {
+  function paint({ tree, schema }) {
+    const definitions = normalizeOptions(schema);
+    const signature = JSON.stringify(definitions);
     let count = 0;
     let budget = 48_000;
     const ids = new Set();
@@ -125,6 +158,7 @@ window.addEventListener('message', (event) => {
         return false;
       for (const [key, value] of Object.entries(node.props)) {
         if (stringProps.has(key) && validText(value, 512)) continue;
+        if (Object.hasOwn(inspectionProps, key) && validText(value, inspectionProps[key].limit)) continue;
         if (boolProps.has(key) && typeof value === 'boolean') continue;
         if (['value', 'defaultValue'].includes(key) && validText(value, 4_096)) continue;
         if (
@@ -154,7 +188,7 @@ window.addEventListener('message', (event) => {
     }
     if (!validList(tree, 1)) return fail('The artifact returned an unsupported preview tree.');
     const next = new Map();
-    function reconcile(parent, children) {
+    function reconcile(parent, children, markedId) {
       let index = 0;
       for (const node of children) {
         const tag = node.tag ?? null;
@@ -164,6 +198,7 @@ window.addEventListener('message', (event) => {
           const element = tag ? document.createElement(tag) : document.createTextNode('');
           instance = { tag, element, props: {}, listening: new Set() };
           if (tag) {
+            elementIds.set(element, node.id);
             element.addEventListener('click', (event) => {
               if (instance.listening.has('click')) action(node.id, 'click', element);
               if (tag === 'button' && element.type === 'submit') {
@@ -240,12 +275,24 @@ window.addEventListener('message', (event) => {
         for (const [key, val] of Object.entries(node.props.style ?? {}))
           if (val !== instance.props.style?.[key]) element.style[key] = val;
         instance.props = node.props;
-        reconcile(element, node.children);
+        // Resolve the nearest explicit marker from the validated tree. Never
+        // traverse form properties or mix a container's other labels into a hit.
+        const marker = node.props.designId || node.props.designTitle ? node.id : markedId;
+        instance.inspectId = marker ?? node.id;
+        instance.text = node.children.some((child) => child.tag)
+          ? ''
+          : node.children.map((child) => child.text).join('').trim().replace(/\s+/g, ' ').slice(0, 512);
+        reconcile(element, node.children, marker);
       }
       while (parent.childNodes.length > index) parent.lastChild.remove();
     }
     reconcile(surface, tree);
     nodes = next;
+    if (highlighted && nodes.get(elementIds.get(highlighted))?.element !== highlighted) highlight(null);
+    if (signature !== previousOptions) {
+      previousOptions = signature;
+      host.postMessage({ type: 'options', definitions });
+    }
     if (firstPaint) {
       firstPaint = false;
       URL.revokeObjectURL(workerUrl);
@@ -255,15 +302,15 @@ window.addEventListener('message', (event) => {
   port.onmessage = ({ data }) => {
     if (failed || !data || typeof data.type !== 'string') return;
     if (data.type === 'paint') {
-      pendingTree = data.tree;
+      pendingPaint = data;
       paintTimer ??= setTimeout(() => {
         paintTimer = undefined;
         try {
-          paint(pendingTree);
+          paint(pendingPaint);
         } catch {
           fail('The frame could not render this preview.');
         }
-        pendingTree = undefined;
+        pendingPaint = undefined;
       }, 16);
     }
     if (data.type === 'runtime-error')
@@ -272,6 +319,9 @@ window.addEventListener('message', (event) => {
     if (data.type === 'rpc') host.postMessage(data);
   };
   host.onmessage = ({ data }) => {
-    if (!failed && data?.type === 'result') port.postMessage(data);
+    if (failed) return;
+    if (data?.type === 'result' || data?.type === 'update') port.postMessage(data);
+    if (data?.type === 'inspect') host.postMessage({ type: 'inspect', hit: inspect(data.x, data.y) });
+    if (data?.type === 'highlight') highlight(data.node);
   };
 });

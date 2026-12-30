@@ -9,13 +9,15 @@ const html = `<!doctype html>
 <script type="module" src="./runner.mjs"></script></head><body><main></main></body></html>`;
 
 // Node asset build, not a request handler. Deliberately closed to host plugins and arbitrary imports.
-export async function buildRunner({ storage = false, browserStorage = false } = {}) {
+export async function buildRunner({ storage = false, browserStorage = false, edgeToEdge = false } = {}) {
+  if (typeof edgeToEdge !== 'boolean') throw new Error('Expected a boolean edgeToEdge option.');
   if (typeof storage !== 'boolean') throw new Error('Expected a boolean storage option.');
   if (typeof browserStorage !== 'boolean' || (browserStorage && storage))
     throw new Error('Choose one storage target.');
+  const surface = edgeToEdge ? 'height:100vh' : 'padding:clamp(12px,4vw,28px)';
   const runtime = AppRuntime({
     plugins: browserStorage ? [BrowserStorage()] : storage ? [HostKeyValueStorage()] : [],
-    css: `*{box-sizing:border-box}button,input,textarea{font:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.6}body{overflow-wrap:anywhere}#surface{padding:clamp(12px,4vw,28px)}:focus-visible{outline:2px solid currentColor;outline-offset:3px}`,
+    css: `*{box-sizing:border-box}button,input,textarea{font:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.6}body{overflow-wrap:anywhere}#surface{${surface}}:focus-visible{outline:2px solid currentColor;outline-offset:3px}`,
   });
   const [built, compiler, parent, runner] = await Promise.all([
     runtime.prepare(),
@@ -36,14 +38,14 @@ export async function buildRunner({ storage = false, browserStorage = false } = 
   const guidance = browserStorage
     ? `# Interactive app
 
-Write a single .artifact.tsx file, not HTML, Markdown, a package or a sidecar. It opens directly. Use named imports only from react, @artifacts/ui, @artifacts/theme and @artifact/browser. No external CSS, SVG, icons, network, files, identity or host actions. Use React state for temporary UI.
+Write a single .artifact.tsx file, not HTML, Markdown, a package or a sidecar. It opens directly. Use named imports only from react, @artifacts/options, @artifacts/ui, @artifacts/theme and @artifact/browser. No external CSS, SVG, icons, network, files, identity or host actions. Use React state for temporary UI.
 
 ${files['browser.md']}
 `
     : storage
       ? `# Interactive app preview
 
-Write a single .artifact.tsx file, not HTML, a package, or a Markdown code fence. Use named imports only from react, @artifacts/ui, @artifacts/theme and, if persistence is needed, @artifacts/kv. No external CSS, SVG or icons. Never request identity, file or network access. Prefer React state for temporary UI. No sidecar file.
+Write a single .artifact.tsx file, not HTML, a package, or a Markdown code fence. Use named imports only from react, @artifacts/options, @artifacts/ui, @artifacts/theme and, if persistence is needed, @artifacts/kv. No external CSS, SVG or icons. Never request identity, file or network access. Prefer React state for temporary UI. No sidecar file.
 
 ## Optional storage
 
@@ -57,7 +59,7 @@ This requests access, not permission. The person must approve each shared key fo
 Inside a component: const [items, save, {loading, saving, error}] = useKV('meals', []); wait until loaded, handle errors and disable repeated saves. await save(nextArray) returns a boolean. For manual refresh across apps use named import { kv }: await kv.get('global.shoppingList') returns a parsed value or undefined; await kv.set(key, value) and await kv.delete(key) reject on failure. Check the shape of shared data. No live subscription or atomic read-modify-write. Never overwrite existing items with defaults on load.
 
 `
-      : `# Self-contained app preview\n\nWrite a single .artifact.tsx source file, not HTML, a package, or a Markdown code fence. The person explicitly runs the visible source. Use React state for temporary interactions. Do not claim that app data persists. No identity, files, network, saved data, or host actions are granted. No access declaration or sidecar file. Import only from react, @artifacts/ui and @artifacts/theme. No external CSS, SVG or icons.\n\n`;
+      : `# Self-contained app preview\n\nWrite a single .artifact.tsx source file, not HTML, a package, or a Markdown code fence. The person explicitly runs the visible source. Use React state for temporary interactions. Do not claim that app data persists. No identity, files, network, saved data, or host actions are granted. No access declaration or sidecar file. Import only from react, @artifacts/options, @artifacts/ui and @artifacts/theme. No external CSS, SVG or icons.\n\n`;
   return Object.freeze({
     'runner.html': html,
     'parent.mjs': parent,
@@ -65,7 +67,7 @@ Inside a component: const [items, save, {loading, saving, error}] = useKV('meals
     'runtime.mjs': built.source,
     'compiler.js': compiler,
     'headers.json': JSON.stringify(headers, null, 2) + '\n',
-    'builder.md': guidance + ['start.md', 'ui.md', 'components.md'].map((key) => files[key]).join('\n'),
+    'builder.md': guidance + ['start.md', 'ui.md', 'components.md', 'options.md'].map((key) => files[key]).join('\n'),
     'artifacts.d.ts': runtime.generateTypes(),
   });
 }

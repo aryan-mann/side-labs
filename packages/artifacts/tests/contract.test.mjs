@@ -58,3 +58,40 @@ test('the generated guide and types teach only storage-specific names, and ship 
   const pkg = runtime.buildArtifact({ source: guide.split('```tsx')[1].split('```')[0], requires: grants });
   runtime.check(pkg, grants);
 });
+
+test('shared options contract normalizes fresh defaults and rejects unsafe or unbounded schemas', async () => {
+  const { normalizeOptions } = await import('@side-labs/artifacts/options');
+  const choices = ['Quiet', 'Bright'];
+  const size = { value: 48, min: 20, max: 90, step: 1 };
+  const defs = normalizeOptions({ title: 'Notes', show: true, accent: '#FFCC66', count: 0, size, variant: choices });
+  assert.deepEqual(defs, {
+    title: { type: 'text', value: 'Notes' }, show: { type: 'boolean', value: true },
+    accent: { type: 'color', value: '#FFCC66' }, count: { type: 'number', value: 0 },
+    size: { type: 'range', ...size }, variant: { type: 'select', value: 'Quiet', options: choices },
+  });
+  choices.push('Other');
+  size.step = 5;
+  assert.equal(defs.variant.options.length, 2);
+  assert.equal(defs.size.step, 1);
+  for (const schema of [null, [], { title: undefined }, { ref: true }, { ['__proto__']: 'bad' },
+    { constructor: 'bad' }, { key: true }, { opt: [] }, { opt: [1] }, { opt: ['a', , 'b'] },
+    { n: NaN }, { n: { value: 1, max: Infinity } }, { n: { value: 2, min: 3 } },
+    { n: { value: 2, step: 0 } }, { n: { value: 2, extra: true } }, { t: 'x'.repeat(32769) },
+    { opt: Array(501).fill('choice') }]) assert.throws(() => normalizeOptions(schema));
+});
+
+test('options are a built-in named import, not a plugin, grant, or extra compiler input', async () => {
+  const runtime = AppRuntime();
+  const source = runtime.generateDocs().files['options.md'].split('```tsx')[1].split('```')[0];
+  const pkg = runtime.buildArtifact({ source });
+  runtime.check(pkg, {});
+  assert.throws(() => runtime.buildArtifact({ source, requires: { options: true } }), /Unknown access/);
+  assert.throws(() => runtime.buildArtifact({ source: source.replace('useOptions', 'setOptions') }), /not available/);
+  assert.throws(() => runtime.buildArtifact({ source: source.replace('{ useOptions }', 'useOptions') }), /named imports/);
+  assert.throws(() => AppRuntime({ plugins: [{ kind: 'extension', name: 'options', methods: {}, version: '1' }] }), /extension/);
+  await assert.rejects(buildRunner({ edgeToEdge: 1 }), /edgeToEdge/);
+  const files = await buildRunner({ edgeToEdge: true });
+  assert.match(files['builder.md'], /@artifacts\/options/);
+  assert.match(files['artifacts.d.ts'], /declare module "@artifacts\/options"/);
+  assert.doesNotMatch(files['headers.json'], /unsafe-eval|allow-same-origin/);
+});

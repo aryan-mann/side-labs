@@ -85,6 +85,8 @@ Open `packages/artifacts/dist/cabin.html` in Chromium. Add a guest, then reload 
 
 [Serve the runner on your own site](docs/embedding.md#embed-a-preview) or [configure a custom host](docs/embedding.md#custom-hosts). Generated code runs in an isolated worker. Keep credentials in trusted handlers.
 
+To [configure a running preview](docs/options.md), import `useOptions` from `@artifacts/options` in the TSX. The host can select a named component, replace its props and option values without resetting React state, and inspect or highlight rendered elements. These controls require no storage or identity grants.
+
 ## Choose where data lives
 
 [Compare storage options](docs/embedding.md#choose-where-data-lives) for temporary state, encrypted browser storage and a host-managed backend. The local demo above uses `@artifacts/kv`, not the separate encrypted `@artifact/browser` adapter.

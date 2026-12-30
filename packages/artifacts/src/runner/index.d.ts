@@ -1,4 +1,7 @@
 import type { KVHandler } from '../index.js';
+import type { PreviewControls, PreviewSession } from '../preview.js';
+export type { PreviewControls, PreviewSession, Hit } from '../preview.js';
+export type { Definition, Values, Primitive } from '../options.js';
 export type RunnerAsset =
   | 'runner.html'
   | 'parent.mjs'
@@ -10,6 +13,8 @@ export type RunnerAsset =
   | 'artifacts.d.ts';
 /** Generate a same-origin runner; defaults to zero-grant previews. Apply headers.json to runner.html only. */
 export function buildRunner(options?: {
+  /** Remove the default inset around the rendered surface. */
+  edgeToEdge?: boolean;
   storage?: boolean;
   browserStorage?: boolean;
 }): Promise<Readonly<Record<RunnerAsset, string>>>;
@@ -17,7 +22,7 @@ export function buildRunner(options?: {
 export interface PreviewParent {
   runPreview(
     container: HTMLElement,
-    options: {
+    options: PreviewControls & {
       source: string;
       /** Only for a saved, host-authorized run of the storage-enabled build. */
       kv?: KVHandler;
@@ -29,5 +34,5 @@ export interface PreviewParent {
       onError?: (message: string) => void;
       onStop?: () => void;
     },
-  ): { dispose(): void };
+  ): PreviewSession;
 }

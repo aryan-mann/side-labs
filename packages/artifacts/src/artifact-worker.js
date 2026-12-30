@@ -6,6 +6,7 @@ import { ConcurrentRoot, DefaultEventPriority } from 'react-reconciler/constants
 import {
   tags,
   stringProps,
+  inspectionProps,
   boolProps,
   inputTypes,
   buttonTypes,
@@ -14,6 +15,7 @@ import {
   isStyleValue,
 } from './presentation.js';
 
+import { normalizeOptions, resolveOptions } from './option-data.js';
 import { createSDK } from './sdk.js';
 import { modules as libraries, sdkConfig } from 'runtime:modules';
 const modules = Object.freeze({ react: React, 'react/jsx-runtime': jsxRuntime, ...libraries });
@@ -115,6 +117,14 @@ function snapshot(root, handlers) {
     const props = {};
     for (const key of stringProps)
       if (typeof node.props[key] === 'string') props[key] = limited(node.props[key]);
+    for (const [field, { names, limit }] of Object.entries(inspectionProps)) {
+      for (const name of names) {
+        const value = node.props[name];
+        if (typeof value !== 'string' || !value.trim()) continue;
+        props[field] = limited(value.trim(), limit);
+        break;
+      }
+    }
     for (const key of boolProps) if (typeof node.props[key] === 'boolean') props[key] = node.props[key];
     for (const key of ['value', 'defaultValue']) {
       if (typeof node.props[key] === 'string' || Number.isFinite(node.props[key]))
@@ -163,7 +173,7 @@ self.__artifactStart = (program) => {
   self.addEventListener(
     'message',
     ({ data, ports }) => {
-      if (data !== 'start' || ports.length !== 1) return;
+      if (data?.type !== 'start' || ports.length !== 1) return;
       const port = ports[0];
       const send = port.postMessage.bind(port);
       let nextRequest = 0;
@@ -192,13 +202,29 @@ self.__artifactStart = (program) => {
           send({ type: 'rpc', id, method, ...fields });
         });
       };
-      const sdk = createSDK(sdkConfig, rpc);
+      const Values = React.createContext({});
+      let schema = {};
+      let render;
+      function useOptions(input) {
+        const definitions = normalizeOptions(input);
+        const overrides = React.useContext(Values);
+        // Report only committed schemas, not abandoned concurrent renders.
+        React.useLayoutEffect(() => {
+          schema = input;
+          return () => {
+            schema = {};
+          };
+        });
+        return resolveOptions(definitions, overrides);
+      }
+      const sdk = createSDK(sdkConfig, rpc, useOptions);
       port.onmessage = ({ data: message }) => {
         if (message.type === 'ping') {
           send({ type: 'pong' });
           return;
         }
         if (failed) return;
+        if (message.type === 'update') render(message.props, message.values);
         if (message.type === 'result') {
           const request = pending.get(message.id);
           if (!request) return;
@@ -227,7 +253,7 @@ self.__artifactStart = (program) => {
             const next = new Map();
             const tree = snapshot(surface, next);
             handlers = next;
-            send({ type: 'paint', tree });
+            send({ type: 'paint', tree, schema });
           } catch (error) {
             report(error);
           }
@@ -239,7 +265,8 @@ self.__artifactStart = (program) => {
       let firstPaintScheduled = false;
       const paint = surface.paint;
       surface.paint = () => {
-        if (painted) return paint();
+        // resetAfterCommit runs before layout effects. Snapshot after those effects.
+        if (painted) return queueMicrotask(paint);
         if (firstPaintScheduled) return;
         firstPaintScheduled = true;
         setTimeout(() => {
@@ -260,10 +287,13 @@ self.__artifactStart = (program) => {
           if (Object.hasOwn(modules, name)) return modules[name];
           throw new Error('Not a configured library.');
         });
-        const App = module.exports.default;
+        const { component, props, values } = data;
+        const App = Object.hasOwn(module.exports, component) && module.exports[component];
         if (typeof App !== 'function')
           throw new Error(
-            'Export a default React component, for example: export default function App() { … }',
+            component === 'default'
+              ? 'Export a default React component, for example: export default function App() { … }'
+              : `Expected an exported function component named ${component}.`,
           );
         const root = renderer.createContainer(
           surface,
@@ -277,7 +307,11 @@ self.__artifactStart = (program) => {
           report,
           noop,
         );
-        renderer.updateContainer(React.createElement(App), root, null, surface.paint);
+        render = (props, values) => {
+          const tree = React.createElement(Values.Provider, { value: values }, React.createElement(App, props));
+          renderer.updateContainer(tree, root, null, null);
+        };
+        render(props, values);
       } catch (error) {
         report(error);
       }

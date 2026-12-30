@@ -1,0 +1,238 @@
+.sld-editor {
+  position: relative; isolation: isolate; overflow: hidden; container-type: inline-size;
+  width: 100%; height: 100%; color: #202124; background: #ededee; color-scheme: light;
+  font: 13px/1.4 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-align: left;
+  user-select: none; outline: none; --sld-blue: #086ce8; --sld-line: #e7e7e8; --sld-dim: #606165;
+}
+.sld-editor *, .sld-editor *::before, .sld-editor *::after { box-sizing: border-box; }
+.sld-editor :is(button, input, select, textarea) {
+  min-width: 0; margin: 0; border: 0; padding: 0; color: inherit; font: inherit;
+  letter-spacing: inherit; line-height: inherit; background: transparent; box-shadow: none;
+  text-transform: none; accent-color: var(--sld-blue);
+}
+.sld-editor :is(button, select, input[type=color], input[type=range], input[type=checkbox]) { cursor: pointer; }
+.sld-editor button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 30px; padding: 0 8px; border-radius: 7px; white-space: nowrap; font-weight: 400;
+}
+.sld-editor button:has(> svg:only-child) { width: 30px; padding: 0; flex-shrink: 0; }
+.sld-editor button:hover { background: #18191b0c; }
+.sld-editor button:is(:active, [aria-pressed=true]) { background: #18191b16; color: #151519; }
+.sld-editor button:disabled { pointer-events: none; opacity: .35; }
+.sld-editor :focus-visible { outline: 2px solid var(--sld-blue); outline-offset: -2px; }
+.sld-editor svg { display: block; flex-shrink: 0; }
+.sld-editor strong { font-weight: 550; }
+.sld-editor .sld-float {
+  background: white; border-radius: 12px;
+  box-shadow: 0 0 0 1px #181a2014, 0 2px 9px #181a2012, 0 6px 24px #181a2006;
+}
+.sld-editor .sld-stage { position: absolute; inset: 0; overflow: clip; isolation: isolate; outline: 0; }
+.sld-editor .sld-stage:not([data-mode=interact]) { touch-action: none; cursor: grab; }
+.sld-editor .sld-board { position: absolute; background: white; box-shadow: 0 0 0 1px #0000000b, 0 2px 5px #0000000a; }
+.sld-editor [data-mode=edit] .sld-board { cursor: default; }
+.sld-editor [data-mode=panning] { cursor: grabbing; }
+.sld-editor .sld-board[data-selected=true] { z-index: 1; outline: 2px solid var(--sld-blue); }
+.sld-editor .sld-paper { position: absolute; overflow: hidden; transform-origin: 0 0; }
+.sld-editor .sld-frame { position: absolute; inset: 0; }
+.sld-editor .sld-frame[inert] { pointer-events: none; }
+.sld-editor .sld-stage:focus-visible { outline: 2px solid #086ce866; outline-offset: -2px; }
+.sld-editor .sld-caption {
+  position: absolute; bottom: 100%; width: 100%; height: 30px; display: flex; align-items: center;
+  justify-content: space-between; color: #616265;
+}
+.sld-editor .sld-caption > button {
+  display: block; flex: 1; padding: 0; overflow: hidden; text-overflow: ellipsis;
+  text-align: left; color: inherit; cursor: grab; background: none;
+}
+.sld-editor [data-mode=interact] .sld-caption > button { cursor: pointer; }
+.sld-editor .sld-caption[data-compact=true], .sld-editor .sld-caption[data-compact=true] > button { height: 18px; font-size: 11px; }
+.sld-editor .sld-caption > div { display: flex; }
+.sld-editor .sld-caption > div button { width: 25px; height: 24px; }
+.sld-editor :is(.sld-caption, .sld-page, .sld-heading, .sld-layers) svg { width: 15px; height: 15px; }
+.sld-editor .sld-board:is([data-selected=true], :hover) .sld-caption { color: #075fcf; }
+.sld-editor .sld-handle { position: absolute; width: 20px; height: 20px; }
+.sld-editor .sld-handle::after {
+  content: ''; position: absolute; inset: 5px; border: 2px solid var(--sld-blue); border-radius: 2px; background: white;
+}
+.sld-editor .sld-nw { top: -10px; left: -10px; cursor: nwse-resize; }
+.sld-editor .sld-ne { top: -10px; right: -10px; cursor: nesw-resize; }
+.sld-editor .sld-sw { bottom: -10px; left: -10px; cursor: nesw-resize; }
+.sld-editor .sld-se { bottom: -10px; right: -10px; cursor: nwse-resize; }
+.sld-editor .sld-page, .sld-editor .sld-actions {
+  position: absolute; top: 8px; display: flex; align-items: center; gap: 6px; height: 32px; border-radius: 8px;
+  background: #ededeeee;
+}
+.sld-editor .sld-page { left: 10px; padding: 0 6px; max-width: calc(100% - 74px); font-size: 14px; }
+.sld-editor .sld-page strong { font-weight: 500; }
+.sld-editor .sld-page span { font-size: 11px; min-width: 18px; line-height: 18px; border-radius: 12px; text-align: center; background: #0000000c; }
+.sld-editor .sld-page select { position: absolute; inset: 0; width: 100%; opacity: 0; }
+.sld-editor .sld-page:focus-within { outline: 2px solid var(--sld-blue); }
+.sld-editor .sld-actions { right: 12px; }
+.sld-editor .sld-dock { position: absolute; left: 50%; transform: translateX(-50%); bottom: 12px; display: flex; gap: 2px; padding: 4px; }
+.sld-editor .sld-dock[data-offset=true] { left: calc(50% - 166px); }
+.sld-editor .sld-dock button[aria-pressed=true] { color: #065fc9; background: #e5effd; }
+.sld-editor .sld-dock i { width: 1px; height: 18px; margin: 6px 4px; background: #ddd; }
+.sld-editor .sld-dock .sld-percent { width: 48px; font-variant-numeric: tabular-nums; }
+.sld-editor[data-single=true] .sld-dock { right: 12px; left: auto; transform: none; }
+.sld-editor .sld-panel {
+  position: absolute; top: 50px; right: 10px; bottom: 10px; width: min(320px, 100% - 20px);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.sld-editor[data-single=true] .sld-panel { top: auto; bottom: 60px; max-height: calc(100% - 72px); }
+.sld-editor .sld-tabs { display: flex; padding: 7px; gap: 2px; align-items: center; border-bottom: 1px solid var(--sld-line); color: var(--sld-dim); }
+.sld-editor .sld-tabs button:last-child { margin-left: auto; color: #202124; }
+.sld-editor .sld-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.sld-editor .sld-layers { max-height: min(190px, 26vh); overflow: auto; padding: 6px; scrollbar-width: thin; }
+.sld-editor .sld-layers button { display: flex; justify-content: flex-start; width: 100%; height: 28px; padding-inline: 10px; color: var(--sld-dim); }
+.sld-editor :is(.sld-layers span, .sld-row > span:first-child, .sld-heading > *, .sld-page strong) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.sld-editor .sld-panel section { margin: 0; padding: 10px 15px 13px; }
+.sld-editor .sld-panel section:not(:first-child) { border-top: 1px solid var(--sld-line); }
+.sld-editor .sld-heading { display: flex; align-items: center; justify-content: space-between; height: 26px; gap: 10px; margin-bottom: 7px; }
+.sld-editor .sld-heading span { font-size: 12px; color: var(--sld-dim); max-width: 62%; }
+.sld-editor .sld-heading button { margin-right: -6px; }
+.sld-editor .sld-row {
+  display: grid; align-items: center; grid-template-columns: 32% 1fr; gap: 8px; min-height: 33px; color: var(--sld-dim);
+}
+.sld-editor .sld-field {
+  display: flex; gap: 8px; align-items: center; width: 100%; min-width: 0; padding: 0 10px; height: 29px;
+  border-radius: 7px; background: #f3f3f4; color: var(--sld-dim); font-variant-numeric: tabular-nums;
+}
+.sld-editor .sld-field:focus-within { outline: 1.5px solid var(--sld-blue); outline-offset: -1px; background: white; }
+.sld-editor :is(select.sld-field, .sld-field input) { color: #222327; outline: 0; }
+.sld-editor .sld-field input { width: 100%; height: 100%; }
+.sld-editor .sld-field input[type=number] { appearance: textfield; }
+.sld-editor .sld-field input::-webkit-inner-spin-button { appearance: none; }
+.sld-editor .sld-field input[type=color] { flex: none; width: 18px; height: 18px; cursor: pointer; }
+.sld-editor .sld-field input[type=color]::-webkit-color-swatch-wrapper { padding: 0; }
+.sld-editor .sld-field input[type=color]::-webkit-color-swatch { border: 1px solid #1515151a; border-radius: 5px; }
+.sld-editor input[role=switch] {
+  appearance: none; width: 30px; height: 18px; border-radius: 10px; background: #b3b5b9; padding: 2px;
+}
+.sld-editor input[role=switch]::after { content: ''; display: block; background: white; width: 14px; height: 14px; border-radius: 50%; box-shadow: 0 1px 2px #0001; }
+.sld-editor input[role=switch]:checked { background: var(--sld-blue); }
+.sld-editor input[role=switch]:checked::after { transform: translateX(12px); }
+.sld-editor .sld-range { display: grid; align-items: center; grid-template-columns: minmax(0,1fr) 60px; gap: 12px; }
+.sld-editor .sld-range input[type=range] { width: 100%; }
+.sld-editor .sld-empty { color: var(--sld-dim); overflow-wrap: anywhere; }
+.sld-editor .sld-link { justify-content: space-between; width: 100%; padding: 0; }
+.sld-editor .sld-probe, .sld-editor .sld-probe:hover { position: absolute; inset: 0; width: 100%; height: 100%; background: transparent; cursor: crosshair; }
+.sld-editor .sld-hit { position: absolute; pointer-events: none; outline: 2px solid var(--sld-blue); background: #086ce817; }
+.sld-editor .sld-retarget { position: absolute; bottom: 62px; left: 50%; transform: translateX(-50%); white-space: nowrap; padding: 6px 12px; pointer-events: none; }
+.sld-editor .sld-comment { position: absolute; margin: 0; padding: 10px 12px 12px; width: min(274px, 100% - 16px); max-height: calc(100% - 16px); overflow: auto; }
+.sld-editor .sld-comment p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+.sld-editor :is(.sld-comment, .sld-response) textarea { width: 100%; padding: 8px; height: 76px; border: 1px solid var(--sld-line); border-radius: 6px; resize: none; }
+.sld-editor .sld-submit, .sld-editor .sld-response > div { display: flex; gap: 4px; align-items: center; margin-top: 6px; flex-wrap: wrap; }
+.sld-editor .sld-submit { justify-content: flex-end; }
+.sld-editor .sld-submit button:only-child, .sld-editor button.sld-primary { margin-left: auto; color: white; background: #212327; padding: 0 12px; }
+.sld-editor :is(.sld-comment, .sld-response) p[role=alert] { color: #922a23; margin: 4px 0; overflow-wrap: anywhere; }
+.sld-editor .sld-index, .sld-editor button.sld-pin {
+  display: inline-grid; place-items: center; flex: none; width: 22px; height: 22px; padding: 0; border-radius: 50% 50% 50% 4px;
+  background: #0864ce; color: white; font-size: 11px; font-weight: 600;
+}
+.sld-editor button.sld-pin { position: absolute; box-shadow: 0 0 0 2px #fff, 0 1px 6px #15161a4d; }
+.sld-editor button.sld-pin:is(:focus-visible, :hover) { background: #172235; outline: 2px solid white; outline-offset: 1px; }
+.sld-editor .sld-index[data-muted=true] { color: #606165; background: var(--sld-line); }
+.sld-editor .sld-discussions .sld-tabs strong { margin-left: 5px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #202124; }
+.sld-editor .sld-threads { padding: 6px; }
+.sld-editor .sld-threads button { display: flex; justify-content: flex-start; align-items: flex-start; padding: 10px 8px; width: 100%; height: auto; gap: 10px; text-align: left; }
+.sld-editor .sld-threads button > span:last-child { display: grid; gap: 2px; min-width: 0; }
+.sld-editor .sld-threads button span > *, .sld-editor .sld-anchor { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.sld-editor .sld-discussions :is(small, time, .sld-anchor) { font-size: 12px; color: var(--sld-dim); }
+.sld-editor .sld-threads .sld-empty { margin: 8px; }
+.sld-editor .sld-messages { padding: 12px 14px; user-select: text; }
+.sld-editor .sld-messages article { margin: 12px 0; overflow-wrap: anywhere; }
+.sld-editor .sld-messages time { margin-left: 8px; }
+.sld-editor .sld-messages p { margin: 4px 0; white-space: pre-wrap; }
+.sld-editor .sld-response { padding: 10px; border-top: 1px solid var(--sld-line); max-height: 55%; overflow: auto; }
+.sld-editor .sld-response textarea { height: 60px; }
+.sld-editor[data-single=true] .sld-discussions { min-height: min(240px, 100% - 72px); }
+.sld-editor .sld-error { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 15px; gap: 10px; text-align: center; overflow-wrap: anywhere; background: white; user-select: text; }
+.sld-editor .sld-alert { position: absolute; bottom: 60px; left: 12px; max-width: calc(100% - 24px); padding: 6px 8px 6px 14px; display: flex; align-items: center; gap: 10px; color: #922a23; }
+@container (width < 760px) {
+  .sld-editor .sld-dock[data-offset=true] { left: 50%; }
+  .sld-editor .sld-panel { bottom: 60px; }
+  .sld-editor .sld-discussions, .sld-editor[data-single=true] .sld-discussions {
+    top: auto; min-height: 0; max-height: min(300px, 38%, 100% - 72px);
+  }
+  .sld-editor .sld-discussions:has(.sld-messages), .sld-editor[data-single=true] .sld-discussions:has(.sld-messages) {
+    height: min(380px, 65%); max-height: calc(100% - 72px);
+  }
+}
+
+/* A real hit surface above an inert frame keeps embedded touch handlers out of
+   editing gestures. Interact removes the surface rather than replacing frames. */
+.sld-editor .sld-shield { position: absolute; inset: 0; touch-action: none; }
+.sld-editor .sld-frame[inert] iframe { pointer-events: none; }
+.sld-editor .sld-stage:not([data-mode=interact]) { -webkit-touch-callout: none; -webkit-user-select: none; }
+.sld-editor .sld-scrim { position: absolute; inset: 0; background: #1e23321a; touch-action: none; }
+.sld-editor .sld-count { gap: 6px; min-width: 50px; font-variant-numeric: tabular-nums; font-weight: 550; }
+
+/* Use the editor width, not the host window: a split pane may be phone-sized. */
+@container (width < 480px) {
+  .sld-editor :is(button, input, textarea, select) { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .sld-editor :is(input, textarea, select, .sld-field, .sld-page select) { font-size: 16px; }
+  .sld-editor :is(.sld-tabs, .sld-dock, .sld-actions, .sld-submit, .sld-heading, .sld-response, .sld-panel) button {
+    height: 44px; font-size: 14px; border-radius: 10px;
+  }
+  .sld-editor :is(.sld-tabs, .sld-dock, .sld-actions, .sld-heading) button:has(> svg:only-child) { width: 44px; }
+  .sld-editor :is(.sld-tabs, .sld-dock, .sld-actions, .sld-heading) svg { width: 21px; height: 21px; }
+  .sld-editor .sld-page, .sld-editor .sld-actions { top: 5px; height: 44px; border-radius: 12px; }
+  .sld-editor .sld-page { left: 6px; max-width: calc(100% - 68px); padding-inline: 8px; }
+  .sld-editor .sld-page:has(~ .sld-actions .sld-count) { max-width: calc(100% - 118px); padding-inline: 4px; gap: 4px; }
+  .sld-editor .sld-page select { height: 100%; }
+  .sld-editor .sld-actions { right: 6px; gap: 0; }
+  .sld-editor .sld-actions button.sld-count { padding: 0 10px; }
+  .sld-editor .sld-actions button.sld-count svg { width: 17px; height: 17px; }
+  .sld-editor[data-single=true] .sld-actions { background: #fff; box-shadow: 0 0 0 1px #0001, 0 2px 8px #0001; }
+  .sld-editor .sld-dock { bottom: 8px; padding: 4px; gap: 1px; border-radius: 15px; align-items: center; }
+  .sld-editor .sld-dock i { margin-inline: 4px; height: 22px; }
+  .sld-editor .sld-handle { width: 40px; height: 40px; }
+  .sld-editor .sld-handle::after { inset: 13px; border-radius: 4px; }
+  .sld-editor .sld-nw { top: -20px; left: -20px; }
+  .sld-editor .sld-ne { top: -20px; right: -20px; }
+  .sld-editor .sld-sw { bottom: -20px; left: -20px; }
+  .sld-editor .sld-se { bottom: -20px; right: -20px; }
+  .sld-editor button.sld-pin::before { content: ''; position: absolute; inset: -9px; border-radius: 50%; }
+  .sld-editor .sld-retarget { bottom: 70px; }
+  .sld-editor .sld-panel, .sld-editor[data-single] .sld-panel.sld-discussions,
+  .sld-editor[data-single] .sld-panel.sld-discussions:has(.sld-messages), .sld-editor .sld-comment {
+    top: auto; right: 0; left: 0; bottom: var(--sld-covered, 0px); margin-inline: auto; width: min(100%, 440px);
+    max-height: calc(100% - var(--sld-covered, 0px) - 10px); min-height: 0; font-size: 14px; border-radius: 17px 17px 0 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px); overscroll-behavior: contain;
+  }
+  .sld-editor[data-single] .sld-panel { height: min(78%, 560px); bottom: var(--sld-covered, 0px); }
+  .sld-editor[data-single] .sld-panel.sld-discussions { height: auto; max-height: min(68%, 460px); }
+  .sld-editor[data-single] .sld-panel.sld-discussions:has(.sld-messages) {
+    height: auto; max-height: min(max(74%, 280px), 500px, 100% - var(--sld-covered, 0px) - 10px);
+  }
+  .sld-editor .sld-panel .sld-tabs { padding: 5px 7px; flex: none; }
+  .sld-editor .sld-panel .sld-heading { height: 38px; margin-bottom: 2px; }
+  .sld-editor .sld-panel .sld-threads button { height: auto; min-height: 56px; }
+  .sld-editor .sld-layers { max-height: 132px; }
+  .sld-editor .sld-row { min-height: 48px; gap: 5px; grid-template-columns: 34% 1fr; }
+  .sld-editor .sld-row > span:first-child { white-space: normal; overflow-wrap: anywhere; }
+  .sld-editor .sld-panel section { padding-inline: 12px; }
+  .sld-editor .sld-field { height: 42px; border-radius: 9px; font-size: 14px; }
+  .sld-editor .sld-field input { font-size: 16px; }
+  .sld-editor .sld-field input[type=color] { width: 32px; height: 34px; }
+  .sld-editor .sld-range { gap: 7px; }
+  .sld-editor .sld-range input[type=range] { height: 44px; }
+  .sld-editor input[role=switch] { position: relative; width: 44px; height: 26px; border-radius: 14px; padding: 3px; }
+  .sld-editor input[role=switch]::before { content: ''; position: absolute; inset: -8px 0; }
+  .sld-editor input[role=switch]::after { width: 20px; height: 20px; }
+  .sld-editor input[role=switch]:checked::after { transform: translateX(18px); }
+  .sld-editor .sld-comment { padding: 6px 14px max(12px, env(safe-area-inset-bottom)); }
+  .sld-editor .sld-comment .sld-heading { height: 44px; margin-bottom: 4px; }
+  .sld-editor .sld-comment .sld-heading strong { font-size: 15px; }
+  .sld-editor :is(.sld-response, .sld-comment) textarea { display: block; padding: 10px; border-radius: 9px; height: 80px; font-size: 16px; }
+  .sld-editor .sld-response { padding: 10px 12px; flex: none; max-height: max(132px, 60%); }
+  .sld-editor .sld-response textarea { height: 62px; }
+  .sld-editor .sld-submit { margin-top: 10px; }
+  .sld-editor .sld-submit button:only-child, .sld-editor button.sld-primary { padding: 0 18px; font-weight: 550; }
+}
+
+/* A 320px phone can leave only 228px beside the host tab rail. */
+@container (width < 252px) {
+  .sld-editor .sld-dock button:has(> svg:only-child) { width: 40px; }
+  .sld-editor .sld-dock i { margin-inline: 2px; }
+}

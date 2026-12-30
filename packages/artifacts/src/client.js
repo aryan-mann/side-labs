@@ -1,5 +1,6 @@
 import { frameHTML, config } from 'runtime:client';
 import { check, freeze, link, MAX_VALUE } from './contract.js';
+import { previewControls } from './preview.js';
 import { createBridge } from './bridge.js';
 
 export const contract = freeze(config);
@@ -18,6 +19,14 @@ export function mount(target, artifact, options) {
     ...options,
     grants,
     signal: controller.signal,
+  });
+  const { initial, controls } = previewControls(options, (message) => {
+    if (disposed || failed) return;
+    if (!live && message.type === 'inspect') return options.onInspect?.(null);
+    if (!port) return;
+    if (message.type === 'props' || message.type === 'values') {
+      port.postMessage({ type: 'update', props: initial.props, values: initial.values });
+    } else port.postMessage(message);
   });
   const frame = document.createElement('iframe');
   const { onReady, onError } = options;
@@ -75,7 +84,9 @@ export function mount(target, artifact, options) {
       port = channel.port1;
       port.onmessage = ({ data }) => {
         if (disposed || failed || !data || typeof data !== 'object') return;
-        if (data.type === 'rpc') {
+        if (data.type === 'options') options.onOptions?.(data.definitions);
+        else if (data.type === 'inspect' && live) options.onInspect?.(data.hit);
+        else if (data.type === 'rpc') {
           const now = performance.now();
           if (now - period >= 1000) {
             period = now;
@@ -102,10 +113,10 @@ export function mount(target, artifact, options) {
       };
       // An opaque-origin frame requires '*'. Transfer once to its exact WindowProxy;
       // frame bootstrap checks parent and origin. All replies use the private port.
-      frame.contentWindow.postMessage({ type: 'run', code }, '*', [channel.port2]);
+      frame.contentWindow.postMessage({ type: 'run', code, ...initial }, '*', [channel.port2]);
     },
     { once: true },
   );
   target.append(frame);
-  return Object.freeze({ dispose });
+  return Object.freeze({ dispose, ...controls });
 }

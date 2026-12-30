@@ -73,9 +73,27 @@ function connect(event) {
       input?.id !== id ||
       typeof input.source !== 'string' ||
       input.source.length > 32768 ||
-      Object.keys(input).length !== (storage || browser ? 3 : 2)
+      !input.preview ||
+      Object.keys(input).length !== (storage || browser ? 4 : 3)
     )
       return fail('Expected a single TSX source of up to 32,768 characters.');
+    // Never spread caller data into mount options: bindings are fixed for this run.
+    const { preview } = input;
+    port.onmessage = ({ data }) => {
+      if (closed || data?.id !== id) return;
+      try {
+        if (data.type === 'props') {
+          if (session) session.setProps(data.props);
+          else preview.props = data.props;
+        } else if (data.type === 'values') {
+          if (session) session.setValues(data.values);
+          else preview.values = data.values;
+        } else if (data.type === 'inspect') session?.inspectAt(data.x, data.y);
+        else if (data.type === 'highlight') session?.highlight(data.node);
+      } catch (error) {
+        fail(error.message);
+      }
+    };
     try {
       compiler = new Worker(new URL('./compiler.js', import.meta.url), { name: 'artifact-compiler' });
       timer = setTimeout(() => fail('The compiler timed out.'), 12000);
@@ -90,6 +108,11 @@ function connect(event) {
         try {
           session = mount(document.querySelector('main'), result.pkg, {
             artifactId: id,
+            component: preview.component,
+            props: preview.props,
+            values: preview.values,
+            onOptions: (definitions) => port.postMessage({ id, type: 'options', definitions }),
+            onInspect: (hit) => port.postMessage({ id, type: 'inspect', hit }),
             environment: 'preview',
             grants: browser
               ? { browserStorage: true }
